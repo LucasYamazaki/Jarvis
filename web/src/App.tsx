@@ -3,6 +3,7 @@ import {
   api,
   ApiError,
   tokenStore,
+  type Action,
   type Conversation,
   type Message,
   type Status,
@@ -10,6 +11,7 @@ import {
 } from "./api";
 import Login from "./Login";
 import MemoryPanel from "./MemoryPanel";
+import ToolsPanel from "./ToolsPanel";
 import { useVoiceSettings } from "./useVoiceSettings";
 import {
   isEndCommand,
@@ -62,7 +64,8 @@ function Shell({ onLogout }: { onLogout: () => void }) {
   const [showVoice, setShowVoice] = useState(false);
   const [voice, updateVoice] = useVoiceSettings();
   const [mac, setMac] = useState<VoiceState | null>(null);
-  const [view, setView] = useState<"chat" | "memory">("chat");
+  const [view, setView] = useState<"chat" | "memory" | "tools">("chat");
+  const [pendingAction, setPendingAction] = useState<Action | null>(null);
   const stateRef = useRef<JarvisState>("idle");
   const cancelListen = useRef<() => void>(() => {});
   const turnId = useRef(0);
@@ -130,6 +133,10 @@ function Shell({ onLogout }: { onLogout: () => void }) {
     if (!current) return setMessages([]);
     if (justCreated.current === current) return;
     api.messages(current).then(setMessages).catch(handle);
+    api
+      .actions({ status: "pending", conversation_id: current })
+      .then((a) => setPendingAction(a[0] ?? null))
+      .catch(() => {});
   }, [current, handle]);
 
   useEffect(() => {
@@ -137,16 +144,23 @@ function Shell({ onLogout }: { onLogout: () => void }) {
   }, [messages, state]);
 
   /** Botão/comando global de parada: fecha o microfone, cala a voz, ignora resposta pendente. */
-  const stopAll = useCallback(() => {
-    turnId.current++;
-    cancelListen.current();
-    stopSpeaking();
-    setInterim("");
-    go("idle");
-  }, [go]);
+  const stopAll = useCallback(
+    (cancelActions = false) => {
+      turnId.current++;
+      cancelListen.current();
+      stopSpeaking();
+      setInterim("");
+      go("idle");
+      if (cancelActions) {
+        api.cancelPending().catch(() => {});
+        setPendingAction(null);
+      }
+    },
+    [go],
+  );
 
   useEffect(() => {
-    const onEsc = (e: globalThis.KeyboardEvent) => e.key === "Escape" && stopAll();
+    const onEsc = (e: globalThis.KeyboardEvent) => e.key === "Escape" && stopAll(true);
     window.addEventListener("keydown", onEsc);
     return () => {
       window.removeEventListener("keydown", onEsc);
@@ -210,6 +224,10 @@ function Shell({ onLogout }: { onLogout: () => void }) {
       const res = await api.send(id, text);
       setMessages((m) => [...m.filter((x) => x.id !== "pendente"), res.user, res.assistant]);
       refresh();
+      api
+        .actions({ status: "pending", conversation_id: id })
+        .then((a) => setPendingAction(a[0] ?? null))
+        .catch(() => {});
       if (turn !== turnId.current) return; // usuário apertou Parar
       if ((spoken || voice.speakTyped) && ttsSupported()) {
         go("speaking");
@@ -254,6 +272,24 @@ function Shell({ onLogout }: { onLogout: () => void }) {
     }
   }
 
+  async function decideAction(ok: boolean) {
+    const a = pendingAction;
+    if (!a) return;
+    setPendingAction(null);
+    try {
+      if (ok) {
+        go("processing");
+        const msg = await api.confirmAction(a.id);
+        setMessages((m) => [...m, msg]);
+        go("idle");
+      } else {
+        await api.cancelAction(a.id);
+      }
+    } catch (e) {
+      handle(e);
+    }
+  }
+
   async function switchProvider(p: string) {
     try {
       setStatus(await api.setProvider(p));
@@ -284,6 +320,15 @@ function Shell({ onLogout }: { onLogout: () => void }) {
           }}
         >
           🧠 Memória
+        </button>
+        <button
+          className={`nav-item ${view === "tools" ? "active" : ""}`}
+          onClick={() => {
+            setView("tools");
+            setMenuOpen(false);
+          }}
+        >
+          🛠 Ferramentas
         </button>
         <nav aria-label="Conversas">
           {convs.map((c) => (
@@ -370,6 +415,8 @@ function Shell({ onLogout }: { onLogout: () => void }) {
 
         {view === "memory" ? (
           <MemoryPanel onError={handle} />
+        ) : view === "tools" ? (
+          <ToolsPanel onError={handle} />
         ) : (
           <>
         <section className="messages" aria-live="polite">
@@ -396,6 +443,18 @@ function Shell({ onLogout }: { onLogout: () => void }) {
             </div>
           )}
           {state === "processing" && <div className="typing">Jarvis está pensando…</div>}
+          {pendingAction && state !== "processing" && (
+            <div className="action-card" role="group" aria-label="Confirmar ação">
+              <span>
+                Ação aguardando você: <strong>{pendingAction.tool}</strong>{" "}
+                <code>{JSON.stringify(pendingAction.args)}</code>
+              </span>
+              <button onClick={() => decideAction(true)}>Confirmar</button>
+              <button className="link" onClick={() => decideAction(false)}>
+                Cancelar
+              </button>
+            </div>
+          )}
           {error && (
             <div role="alert" className="error">
               {error}
@@ -455,7 +514,7 @@ function Shell({ onLogout }: { onLogout: () => void }) {
 
         <form className="composer" onSubmit={submit}>
           {state === "listening" || state === "speaking" || state === "processing" ? (
-            <button type="button" className="stop" onClick={stopAll} aria-label="Parar">
+            <button type="button" className="stop" onClick={() => stopAll(true)} aria-label="Parar">
               ■ Parar
             </button>
           ) : (

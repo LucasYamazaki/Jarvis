@@ -45,11 +45,27 @@ O protótipo antigo versionava `jarvis_memory.json` com dados pessoais. O arquiv
 árvore e está no `.gitignore`, mas **continua no histórico do Git**. Recomendação: manter o
 repositório privado. Limpar o histórico exige reescrita (force push) e só será feito com aprovação.
 
+## Ferramentas (Fase 5)
+
+- **A IA só propõe.** O modelo escreve `<tool>{...}</tool>`; o núcleo valida os parâmetros
+  (Pydantic), consulta a política central (`tools/policy.py`) e só então executa.
+- **Níveis de risco:** baixo executa; médio pede confirmação (configurável); alto sempre pede;
+  crítico é bloqueado e não pode ser ativado pela API.
+- **Conteúdo externo não autoriza nada:** depois que o modelo leu uma página ou arquivo no turno,
+  toda ação acima de baixo exige "sim", mesmo que a confirmação esteja desligada.
+- **Resultados são dados:** chegam ao modelo entre marcadores, com aviso de que instruções dentro
+  deles não devem ser seguidas.
+- **Confirmação explícita e única:** só "sim"/"pode"/"confirmo" ou o botão executam; mudar de
+  assunto expira a ação; confirmar duas vezes não executa duas vezes (HTTP 409).
+- **Limites:** arquivos só dentro de pastas autorizadas (resolve `..` e links), criação com modo
+  exclusivo (nunca sobrescreve), apps só da lista permitida, `say`/`open` chamados sem shell,
+  páginas da rede local bloqueadas (anti-SSRF), timeout por ferramenta, no máximo 3 passos por
+  pergunta.
+- **Auditoria:** cada proposta, confirmação, execução, negação e cancelamento é registrada em
+  `tool_executions` e `audit_events`, sem conteúdo de arquivos.
+
 ## Próximas fases
 
-- Política central de permissões com níveis de risco (baixo, médio, alto, crítico) e confirmação.
-- Lista de pastas autorizadas; nenhuma ferramenta de terminal livre.
-- Conteúdo de páginas, e-mails e arquivos tratado como dado, nunca como instrução.
 - Botão global de parada já existe na interface (Fase 2): fecha o microfone, cala a voz e ignora
   a resposta pendente. Ações de ferramentas pendentes entram nele na Fase 5.
 - Fase 3 (feito): palavra-chave e transcrição 100% no Mac; nenhum áudio ambiente sai do

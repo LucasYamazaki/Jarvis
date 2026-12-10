@@ -106,3 +106,36 @@ class MemoryPatch(BaseModel):
     kind: str | None = None
     subject: str | None = Field(default=None, max_length=100)
     status: str | None = None
+
+
+class ToolOut(BaseModel):
+    name: str
+    description: str
+    risk: str
+    enabled: bool
+    confirm: bool
+    confirm_configurable: bool
+    mac_only: bool
+    timeout_s: float
+    parameters: dict[str, Any]
+
+
+class ToolPolicyIn(BaseModel):
+    enabled: bool | None = None
+    confirm: bool | None = None
+
+
+class ActionOut(BaseModel):
+    id: str
+    conversation_id: str | None
+    tool: str
+    args: dict[str, Any]
+    risk: str
+    status: str
+    result: dict[str, Any] | None
+    error: str | None
+    duration_ms: int | None
+    created_at: datetime
+    finished_at: datetime | None
+
+    model_config = {"from_attributes": True}

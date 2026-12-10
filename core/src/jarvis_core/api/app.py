@@ -14,8 +14,10 @@ from ..db import Database
 from ..models import Setting
 from ..orchestrator import Orchestrator
 from ..providers import LLMProvider, build_provider
+from ..tools import ToolContext
 from .memory_routes import router as memory_router
 from .routes import PROVIDERS, router
+from .tool_routes import router as tool_router
 
 log = logging.getLogger(__name__)
 
@@ -31,6 +33,7 @@ def create_app(
     settings: Settings | None = None,
     db: Database | None = None,
     provider: LLMProvider | None = None,
+    tool_ctx: ToolContext | None = None,
 ) -> FastAPI:
     settings = settings or get_settings()
     settings.ensure_dirs()
@@ -48,9 +51,13 @@ def create_app(
     app = FastAPI(title="Jarvis", version=__version__)
     app.state.settings = settings
     app.state.db = db
-    app.state.orchestrator = Orchestrator(settings, provider)
+    app.state.orchestrator = Orchestrator(settings, provider, tool_ctx=tool_ctx)
+    if tool_ctx is None:
+        for d in app.state.orchestrator.tool_ctx.allowed_dirs:
+            d.mkdir(parents=True, exist_ok=True)  # pasta do Jarvis pronta para notas
     app.include_router(router)
     app.include_router(memory_router)
+    app.include_router(tool_router)
 
     if settings.dev_cors_origin:
         app.add_middleware(

@@ -122,3 +122,17 @@ input:focus, textarea:focus, select:focus { border-color: var(--accent); }
 .kind { color: var(--accent); }
 .link.danger { color: var(--err); }
 @media (max-width: 760px) { .mem-add { grid-template-columns: 1fr; } }
+
+/* Fase 5: ferramentas */
+table.tools { width: 100%; border-collapse: collapse; margin-top: 12px; }
+table.tools th, table.tools td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.tools th { color: var(--muted); font-weight: 500; font-size: 13px; }
+.risk { font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); }
+.risk.baixo { color: var(--accent); }
+.risk.medio { color: var(--warn); }
+.risk.alto, .risk.critico { color: var(--err); }
+.st.ok { color: var(--accent); }
+.st.error, .st.denied { color: var(--err); }
+.st.pending { color: var(--warn); }
+.action-card { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; background: rgba(245, 182, 56, 0.08); border: 1px solid rgba(245, 182, 56, 0.4); border-radius: 10px; padding: 10px 12px; }
+.action-card span { flex: 1; min-width: 200px; }

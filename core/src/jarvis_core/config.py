@@ -47,6 +47,31 @@ class Settings(BaseSettings):
     # Origem permitida para a interface web em modo de desenvolvimento (Vite).
     dev_cors_origin: str | None = None
 
+    # Ferramentas (Fase 5)
+    tools_enabled: bool = True
+    max_tool_steps: int = 3
+    allowed_dirs: list[Path] = Field(default_factory=lambda: [Path.home() / "Documents" / "Jarvis"])
+    allowed_apps: list[str] = Field(
+        default_factory=lambda: [
+            "Safari",
+            "Notes",
+            "Notas",
+            "Calendar",
+            "Calendário",
+            "Reminders",
+            "Lembretes",
+            "Music",
+            "Música",
+            "Maps",
+            "Mapas",
+            "Finder",
+            "Calculator",
+            "Calculadora",
+            "Spotify",
+            "Visual Studio Code",
+        ]
+    )
+
     # Pasta com a interface web compilada (web/dist). Vazio = procurar no repositório.
     web_dist: Path | None = None
 
