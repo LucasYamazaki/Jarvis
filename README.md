@@ -8,11 +8,13 @@ memória e ferramentas seguras. Próximos passos em [docs/roadmap.md](docs/roadm
 
 Tudo é gratuito: a IA roda no próprio Mac (Ollama) ou no plano gratuito do Gemini.
 
+> Roteiro passo a passo com validação de cada fase: [docs/instalacao-mac.md](docs/instalacao-mac.md).
+
 ## Pré-requisitos (Mac)
 
 - macOS 26 em Apple Silicon (testado para M2 com 8 GB)
 - [Homebrew](https://brew.sh)
-- `brew install uv node`
+- `brew install uv node ollama yap portaudio`
 - Para IA local: `brew install ollama` (ou o app em ollama.com)
 
 ## Instalação
