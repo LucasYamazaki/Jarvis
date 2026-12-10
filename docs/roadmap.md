@@ -6,7 +6,7 @@
 | 1 | Núcleo, autenticação, chat web, adapter de IA gratuito, logs | Em revisão (PR 1) |
 | 2 | Voz básica no navegador: falar, ouvir, modo conversa, interrupção | Em revisão (PR 2) |
 | 3 | Palavra-chave "hey Jarvis" no Mac (livekit-wakeword), STT da Apple, serviço residente | Em revisão (PR 3) |
-| 4 | Memória: perfil, fatos com origem/data, painel, importação do legado | Planejada |
+| 4 | Memória: perfil, fatos com origem/data, busca, painel, importação do legado | Em revisão (PR 4) |
 | 5 | Ferramentas: hora/clima, pesquisa web, abrir app/site, arquivos em pastas autorizadas | Planejada |
 | 6 | iPhone: PWA com voz manual e acesso por Tailscale | Planejada |
 | 7 | Integrações: agenda, e-mail (só com confirmação), tarefas | Depois do MVP |

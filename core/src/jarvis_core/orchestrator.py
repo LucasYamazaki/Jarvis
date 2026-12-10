@@ -16,7 +16,8 @@ from sqlalchemy.orm import Session
 
 from . import audit
 from .config import Settings
-from .models import AuditEvent, Conversation, Message
+from .memory import Command, MemoryStore, format_for_prompt, parse_command
+from .models import AuditEvent, Conversation, Memory, Message
 from .persona import system_prompt
 from .providers import ChatMessage, LLMProvider, ProviderError
 from .timeutil import utcnow
@@ -54,8 +55,9 @@ class Orchestrator:
         if len(text) > self.settings.max_user_chars:
             raise ValueError(f"Mensagem longa demais (máx. {self.settings.max_user_chars})")
 
+        command = parse_command(text)
         limit = self.settings.monthly_request_limit
-        if limit and self.requests_this_month(session) >= limit:
+        if command is None and limit and self.requests_this_month(session) >= limit:
             raise BudgetExceeded(f"Limite mensal de {limit} chamadas à IA atingido.")
 
         user_msg = Message(conversation_id=conversation.id, role="user", content=text)
@@ -64,6 +66,23 @@ class Orchestrator:
             conversation.title = text[:60]
         session.commit()
 
+        if command is not None:
+            # Comandos de memória são executados pelo núcleo, não pela IA: a confirmação
+            # só é dita depois que o banco confirmou.
+            reply = self._memory_command(session, command, conversation, user_msg, device_id)
+            msg = Message(
+                conversation_id=conversation.id,
+                role="assistant",
+                content=reply,
+                provider="jarvis",
+                model="memória",
+                latency_ms=0,
+            )
+            session.add(msg)
+            conversation.updated_at = utcnow()
+            session.commit()
+            return user_msg, msg
+
         history = session.scalars(
             select(Message)
             .where(Message.conversation_id == conversation.id)
@@ -71,11 +90,13 @@ class Orchestrator:
             .limit(self.settings.history_turns * 2)
         ).all()
         msgs = [ChatMessage(m.role, m.content) for m in reversed(history)]  # type: ignore[arg-type]
+        memories = MemoryStore(session).context_for(text)
+        system = system_prompt() + format_for_prompt(memories)
 
         t0 = time.monotonic()
         try:
             result = await asyncio.wait_for(
-                self.provider.chat(msgs, system_prompt()),
+                self.provider.chat(msgs, system),
                 timeout=self.settings.provider_timeout_s + 5,
             )
         except TimeoutError as e:
@@ -123,3 +144,54 @@ class Orchestrator:
             simulated=result.simulated,
         )
         return user_msg, assistant
+
+    def _memory_command(
+        self,
+        session: Session,
+        cmd: Command,
+        conversation: Conversation,
+        user_msg: Message,
+        device_id: str | None,
+    ) -> str:
+        store = MemoryStore(session)
+        if cmd.action == "remember":
+            try:
+                mem = store.add(
+                    cmd.text,
+                    source="chat",
+                    conversation_id=conversation.id,
+                    message_id=user_msg.id,
+                )
+            except ValueError as e:
+                audit.record(session, "memory.add", "denied", device_id, reason=str(e))
+                return str(e)
+            audit.record(session, "memory.add", "ok", device_id, memory_id=mem.id)
+            return f"Anotado: “{mem.content}”. Você pode ver ou corrigir no painel Memória."
+        if cmd.action == "forget_last":
+            last = session.scalars(
+                select(Memory)
+                .where(Memory.conversation_id == conversation.id)
+                .order_by(Memory.created_at.desc())
+                .limit(1)
+            ).first()
+            if last is None:
+                return "Não guardei nada desta conversa."
+            content = last.content
+            store.delete(last)
+            audit.record(session, "memory.delete", "ok", device_id, memory_id=last.id)
+            return f"Feito, esqueci: “{content}”."
+        # forget <assunto>
+        matches = store.search(cmd.text, limit=4)
+        if not matches:
+            return "Não encontrei nenhuma memória sobre isso."
+        if len(matches) > 1:
+            opts = "; ".join(f"“{m.content}”" for m in matches[:3])
+            return (
+                f"Encontrei mais de uma memória: {opts}. Seja mais específico "
+                "ou apague pelo painel Memória."
+            )
+        mem = matches[0]
+        content = mem.content
+        store.delete(mem)
+        audit.record(session, "memory.delete", "ok", device_id, memory_id=mem.id)
+        return f"Feito, esqueci: “{content}”."

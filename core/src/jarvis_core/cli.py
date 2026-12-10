@@ -81,6 +81,36 @@ def cmd_secret(args: argparse.Namespace) -> None:
         print("cadastrado" if get_secret(args.name) else "não cadastrado")
 
 
+def cmd_memory_import(args: argparse.Namespace) -> None:
+    """Importa o JSON do protótipo antigo como SUGESTÕES para revisar no painel."""
+    import json
+    from pathlib import Path
+
+    from .memory import MemoryStore, flatten_legacy
+
+    data = json.loads(Path(args.path).read_text(encoding="utf-8"))
+    db = _db()
+    added = skipped = 0
+    with db.sessionmaker() as session:
+        store = MemoryStore(session)
+        for subject, content in flatten_legacy(data):
+            if subject.startswith("saudacoes"):
+                continue
+            try:
+                store.add(
+                    content,
+                    source="import",
+                    kind="profile",
+                    subject=subject[:100],
+                    status="pending",
+                )
+                added += 1
+            except ValueError:
+                skipped += 1
+    print(f"{added} sugestões importadas ({skipped} ignoradas por segurança).")
+    print("Revise em Memória → Sugestões: aceite o que estiver certo e apague o resto.")
+
+
 def cmd_doctor(_: argparse.Namespace) -> None:
     s = get_settings()
     print(f"Jarvis {__version__}")
@@ -115,6 +145,10 @@ def main(argv: list[str] | None = None) -> None:
     sp.add_argument("action", choices=["set", "delete", "status"])
     sp.add_argument("name")
     sp.set_defaults(fn=cmd_secret)
+
+    sp = sub.add_parser("memory-import", help="importa jarvis_memory.json antigo como sugestões")
+    sp.add_argument("path")
+    sp.set_defaults(fn=cmd_memory_import)
 
     sub.add_parser("doctor", help="verifica provedores e configuração").set_defaults(fn=cmd_doctor)
 

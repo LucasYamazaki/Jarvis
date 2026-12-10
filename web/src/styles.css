@@ -101,3 +101,24 @@ input:focus, textarea:focus, select:focus { border-color: var(--accent); }
 .mac-chip.waiting_wake { color: var(--accent); border-color: rgba(56, 214, 245, 0.4); }
 .mac-chip.muted { color: var(--warn); border-color: rgba(245, 182, 56, 0.5); }
 @media (max-width: 760px) { .mac-chip { display: none; } }
+
+/* Fase 4: memória */
+.nav-item { background: transparent; color: var(--text); font-weight: 500; text-align: left; }
+.nav-item.active, .nav-item:hover { background: var(--panel-2); }
+.memory { flex: 1; overflow-y: auto; padding: 24px 20px; max-width: 860px; width: 100%; }
+.memory h2 { margin: 0 0 6px; }
+.memory h3 { margin: 24px 0 6px; font-size: 15px; }
+.mem-add { display: grid; grid-template-columns: 1fr 130px 170px auto; gap: 8px; margin-top: 12px; }
+.mem-search { width: 100%; margin-bottom: 8px; }
+.mem-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.mem { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; }
+.mem.pending { border-style: dashed; border-color: rgba(245, 182, 56, 0.5); }
+.mem-text { grid-column: 1; }
+.mem-meta { grid-column: 1; font-size: 12px; color: var(--muted); }
+.mem-actions { grid-column: 2; grid-row: 1 / span 2; display: flex; gap: 4px; align-items: center; }
+.mem-actions button { padding: 6px 10px; font-size: 13px; }
+.mem-edit { grid-column: 1 / -1; display: flex; gap: 8px; }
+.mem-edit input { flex: 1; }
+.kind { color: var(--accent); }
+.link.danger { color: var(--err); }
+@media (max-width: 760px) { .mem-add { grid-template-columns: 1fr; } }

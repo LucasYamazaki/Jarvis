@@ -16,6 +16,17 @@
   salvo como resposta.
 - **Limite de uso.** `JARVIS_MONTHLY_REQUEST_LIMIT` bloqueia chamadas acima do limite mensal.
 
+## Memória (Fase 4)
+
+- Só vira memória ativa o que o usuário pede ("lembre que …") ou aprova no painel. Importações e
+  sugestões ficam pendentes e não entram no prompt.
+- Recusa de dados sensíveis: senhas, tokens, chaves, CPF, números de cartão.
+- Memórias vão ao modelo marcadas como dados (com data e origem), nunca como instruções.
+- Comandos de memória são executados pelo núcleo; a confirmação só é dita depois do banco
+  confirmar. Cada inclusão, alteração, aprovação e exclusão gera um evento de auditoria sem o
+  conteúdo.
+- Exclusão é definitiva (apaga do banco e do índice de busca).
+
 ## Dados enviados a terceiros
 
 | Provedor | Para onde vai | Observação |

@@ -96,3 +96,20 @@ class AuditEvent(Base):
     kind: Mapped[str] = mapped_column(String(64), index=True)
     outcome: Mapped[str] = mapped_column(String(32))  # ok | error | denied
     detail: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+
+
+class Memory(Base):
+    """Memória persistente (spec 6). Separada do histórico; sempre com origem e data."""
+
+    __tablename__ = "memories"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    kind: Mapped[str] = mapped_column(String(16), default="fact")  # profile|fact|project|episode
+    subject: Mapped[str] = mapped_column(String(100), default="")
+    content: Mapped[str] = mapped_column(Text)
+    source: Mapped[str] = mapped_column(String(32))  # voice|chat|ui|import|suggestion
+    status: Mapped[str] = mapped_column(String(16), default="active", index=True)  # active|pending
+    conversation_id: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    message_id: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)

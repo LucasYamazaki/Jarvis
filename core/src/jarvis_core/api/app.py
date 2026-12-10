@@ -14,6 +14,7 @@ from ..db import Database
 from ..models import Setting
 from ..orchestrator import Orchestrator
 from ..providers import LLMProvider, build_provider
+from .memory_routes import router as memory_router
 from .routes import PROVIDERS, router
 
 log = logging.getLogger(__name__)
@@ -49,6 +50,7 @@ def create_app(
     app.state.db = db
     app.state.orchestrator = Orchestrator(settings, provider)
     app.include_router(router)
+    app.include_router(memory_router)
 
     if settings.dev_cors_origin:
         app.add_middleware(
