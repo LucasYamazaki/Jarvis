@@ -62,3 +62,20 @@ class AuditOut(BaseModel):
     detail: dict[str, Any] | None
 
     model_config = {"from_attributes": True}
+
+
+class VoiceStateIn(BaseModel):
+    state: str = Field(max_length=32)
+    detail: str = Field(default="", max_length=300)
+
+
+class VoiceStateOut(BaseModel):
+    state: str
+    detail: str
+    updated_at: datetime | None
+    online: bool
+    muted: bool
+
+
+class VoiceControl(BaseModel):
+    muted: bool

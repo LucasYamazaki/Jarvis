@@ -94,3 +94,10 @@ input:focus, textarea:focus, select:focus { border-color: var(--accent); }
 .voice-panel { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px 20px; padding: 12px 20px; border-top: 1px solid var(--line); background: var(--panel); font-size: 13px; }
 .voice-panel label { display: grid; gap: 4px; color: var(--muted); }
 .voice-panel label.check { display: flex; align-items: center; gap: 8px; }
+
+/* Fase 3: serviço de voz do Mac */
+.mac-chip { background: transparent; color: var(--muted); border: 1px solid var(--line); font-weight: 500; font-size: 12px; padding: 4px 10px; border-radius: 999px; }
+.mac-chip.listening, .mac-chip.speaking { color: var(--err); border-color: rgba(255, 107, 107, 0.5); }
+.mac-chip.waiting_wake { color: var(--accent); border-color: rgba(56, 214, 245, 0.4); }
+.mac-chip.muted { color: var(--warn); border-color: rgba(245, 182, 56, 0.5); }
+@media (max-width: 760px) { .mac-chip { display: none; } }

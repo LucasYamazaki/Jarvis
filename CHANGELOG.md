@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.3.0] - Fase 3: mãos-livres no Mac (em revisão)
+
+### Adicionado
+- Serviço `jarvis-voice`: palavra-chave "hey Jarvis" local, fim de fala por silêncio,
+  transcrição no aparelho (SpeechTranscriber via `yap`, ou Whisper), resposta com `say`.
+- Continuidade de conversa, interrupção dizendo "hey Jarvis", comandos de cancelar e encerrar.
+- Inicialização com o Mac via launchd; `doctor`, `test-mic`, `voices`, `download-model`.
+- Núcleo: `/api/voice/state` e `/api/voice/control` (desligar microfone, auditado).
+- Interface: indicador do estado do Mac e botão para desligar o microfone.
+
 ## [0.2.0] - Fase 2: voz no navegador (em revisão)
 
 ### Adicionado
