@@ -191,4 +191,4 @@ def test_legacy_import_becomes_pending(db, tmp_path, monkeypatch, settings):
     with db.sessionmaker() as s:
         rows = s.query(Memory).all()
         assert rows and all(m.status == "pending" and m.source == "import" for m in rows)
-        assert not any("oi" == m.content for m in rows)
+        assert not any(m.content == "oi" for m in rows)
