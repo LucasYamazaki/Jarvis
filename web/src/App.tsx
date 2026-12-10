@@ -1,12 +1,25 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { api, ApiError, tokenStore, type Conversation, type Message, type Status } from "./api";
 import Login from "./Login";
+import { useVoiceSettings } from "./useVoiceSettings";
+import {
+  isEndCommand,
+  isStopCommand,
+  listenOnce,
+  ptVoices,
+  speak,
+  stopSpeaking,
+  sttSupported,
+  ttsSupported,
+} from "./voice";
 
-// Estados visuais da spec (9.2). Os de voz entram na Fase 2/3.
-export type JarvisState = "idle" | "processing" | "error";
+// Estados visuais da spec (9.2). "Aguardando palavra-chave" entra na Fase 3.
+export type JarvisState = "idle" | "listening" | "processing" | "speaking" | "error";
 const STATE_LABEL: Record<JarvisState, string> = {
   idle: "Pronto",
+  listening: "Ouvindo",
   processing: "Processando",
+  speaking: "Falando",
   error: "Erro",
 };
 
@@ -25,6 +38,19 @@ function Shell({ onLogout }: { onLogout: () => void }) {
   const [error, setError] = useState("");
   const [draft, setDraft] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [interim, setInterim] = useState("");
+  const [showVoice, setShowVoice] = useState(false);
+  const [voice, updateVoice] = useVoiceSettings();
+  const stateRef = useRef<JarvisState>("idle");
+  const cancelListen = useRef<() => void>(() => {});
+  const turnId = useRef(0);
+  // Closures de voz (onEnd da fala) vivem além do render: leem a conversa atual por ref.
+  const currentRef = useRef<string | null>(null);
+  currentRef.current = current;
+  const go = useCallback((st: JarvisState) => {
+    stateRef.current = st;
+    setState(st);
+  }, []);
   const endRef = useRef<HTMLDivElement>(null);
   // Conversa recém-criada dentro de send(): não recarregar e sobrescrever as mensagens.
   const justCreated = useRef<string | null>(null);
@@ -33,9 +59,9 @@ function Shell({ onLogout }: { onLogout: () => void }) {
     (err: unknown) => {
       if (err instanceof ApiError && err.status === 401) return onLogout();
       setError(err instanceof Error ? err.message : String(err));
-      setState("error");
+      go("error");
     },
-    [onLogout],
+    [onLogout, go],
   );
 
   const refresh = useCallback(async () => {
@@ -62,17 +88,63 @@ function Shell({ onLogout }: { onLogout: () => void }) {
     endRef.current?.scrollIntoView?.({ behavior: "smooth" });
   }, [messages, state]);
 
-  async function send(e?: FormEvent) {
-    e?.preventDefault();
-    const text = draft.trim();
-    if (!text || state === "processing") return;
+  /** Botão/comando global de parada: fecha o microfone, cala a voz, ignora resposta pendente. */
+  const stopAll = useCallback(() => {
+    turnId.current++;
+    cancelListen.current();
+    stopSpeaking();
+    setInterim("");
+    go("idle");
+  }, [go]);
+
+  useEffect(() => {
+    const onEsc = (e: globalThis.KeyboardEvent) => e.key === "Escape" && stopAll();
+    window.addEventListener("keydown", onEsc);
+    return () => {
+      window.removeEventListener("keydown", onEsc);
+      stopAll();
+    };
+  }, [stopAll]);
+
+  function startListening() {
+    stopSpeaking();
     setError("");
-    setState("processing");
+    setInterim("");
+    go("listening");
+    cancelListen.current = listenOnce({
+      onInterim: setInterim,
+      onFinal: (text) => {
+        setInterim("");
+        if (isStopCommand(text)) return stopAll();
+        if (isEndCommand(text)) {
+          stopAll();
+          if (ttsSupported()) speak("Até logo, Lucas.", voice);
+          return;
+        }
+        send(text, true);
+      },
+      onError: (msg) => {
+        setError(msg);
+        go("error");
+      },
+      onEnd: () => {
+        if (stateRef.current === "listening") go("idle");
+      },
+    });
+  }
+
+  async function send(text: string, spoken: boolean) {
+    text = text.trim();
+    if (!text || stateRef.current === "processing") return;
+    const turn = ++turnId.current;
+    setError("");
+    go("processing");
     try {
-      let id = current;
+      let id = currentRef.current;
       if (!id) {
         id = (await api.createConversation()).id;
         justCreated.current = id;
+        currentRef.current = id;
         setCurrent(id);
       }
       const optimistic: Message = {
@@ -86,22 +158,40 @@ function Shell({ onLogout }: { onLogout: () => void }) {
         created_at: new Date().toISOString(),
       };
       setMessages((m) => [...m, optimistic]);
-      setDraft("");
+      if (!spoken) setDraft("");
       const res = await api.send(id, text);
       setMessages((m) => [...m.filter((x) => x.id !== "pendente"), res.user, res.assistant]);
-      setState("idle");
       refresh();
+      if (turn !== turnId.current) return; // usuário apertou Parar
+      if ((spoken || voice.speakTyped) && ttsSupported()) {
+        go("speaking");
+        speak(res.assistant.content, {
+          ...voice,
+          onEnd: () => {
+            if (turn !== turnId.current || stateRef.current !== "speaking") return;
+            go("idle");
+            if (spoken && voice.conversationMode && sttSupported()) startListening();
+          },
+        });
+      } else {
+        go("idle");
+      }
     } catch (err) {
       // A mensagem do usuário fica salva; não exibimos nenhuma resposta inventada.
-      if (current) api.messages(current).then(setMessages).catch(() => {});
-      handle(err);
+      if (currentRef.current) api.messages(currentRef.current).then(setMessages).catch(() => {});
+      if (turn === turnId.current) handle(err);
     }
+  }
+
+  function submit(e?: FormEvent) {
+    e?.preventDefault();
+    send(draft, false);
   }
 
   function onKey(e: KeyboardEvent<HTMLTextAreaElement>) {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
-      send();
+      submit();
     }
   }
 
@@ -168,6 +258,11 @@ function Shell({ onLogout }: { onLogout: () => void }) {
             ☰
           </button>
           <div className={`orb ${state}`} aria-hidden />
+          {state === "listening" && (
+            <span className="mic-live" role="status">
+              ● microfone ativo
+            </span>
+          )}
           <span className="state" data-testid="state">
             {STATE_LABEL[state]}
           </span>
@@ -222,6 +317,11 @@ function Shell({ onLogout }: { onLogout: () => void }) {
               )}
             </article>
           ))}
+          {state === "listening" && (
+            <div className="typing" data-testid="interim">
+              {interim ? `“${interim}”` : "Pode falar…"}
+            </div>
+          )}
           {state === "processing" && <div className="typing">Jarvis está pensando…</div>}
           {error && (
             <div role="alert" className="error">
@@ -231,7 +331,72 @@ function Shell({ onLogout }: { onLogout: () => void }) {
           <div ref={endRef} />
         </section>
 
-        <form className="composer" onSubmit={send}>
+        {showVoice && (
+          <div className="voice-panel" role="group" aria-label="Configurações de voz">
+            <label>
+              Voz
+              <select
+                value={voice.voiceURI ?? ""}
+                onChange={(e) => updateVoice({ voiceURI: e.target.value || undefined })}
+              >
+                <option value="">Padrão do sistema</option>
+                {ptVoices().map((v) => (
+                  <option key={v.voiceURI} value={v.voiceURI}>
+                    {v.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Velocidade
+              <input
+                type="range"
+                min="0.7"
+                max="1.5"
+                step="0.05"
+                value={voice.rate}
+                onChange={(e) => updateVoice({ rate: Number(e.target.value) })}
+              />
+            </label>
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={voice.conversationMode}
+                onChange={(e) => updateVoice({ conversationMode: e.target.checked })}
+              />
+              Modo conversa (continua ouvindo após responder)
+            </label>
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={voice.speakTyped}
+                onChange={(e) => updateVoice({ speakTyped: e.target.checked })}
+              />
+              Ler em voz alta também as respostas digitadas
+            </label>
+            <button type="button" className="link" onClick={() => speak("Olá, Lucas. Esta é a minha voz.", voice)}>
+              Testar voz
+            </button>
+          </div>
+        )}
+
+        <form className="composer" onSubmit={submit}>
+          {state === "listening" || state === "speaking" || state === "processing" ? (
+            <button type="button" className="stop" onClick={stopAll} aria-label="Parar">
+              ■ Parar
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="mic"
+              onClick={startListening}
+              disabled={!sttSupported()}
+              title={sttSupported() ? "Falar (o microfone abre só agora)" : "Navegador sem reconhecimento de voz"}
+              aria-label="Falar"
+            >
+              🎤
+            </button>
+          )}
           <textarea
             aria-label="Mensagem"
             rows={1}
@@ -242,6 +407,15 @@ function Shell({ onLogout }: { onLogout: () => void }) {
           />
           <button type="submit" disabled={!draft.trim() || state === "processing"}>
             Enviar
+          </button>
+          <button
+            type="button"
+            className="icon"
+            aria-label="Configurações de voz"
+            aria-expanded={showVoice}
+            onClick={() => setShowVoice((v) => !v)}
+          >
+            ⚙
           </button>
         </form>
       </main>

@@ -83,3 +83,14 @@ input:focus, textarea:focus, select:focus { border-color: var(--accent); }
   .badge { display: none; }
   .topbar { padding-left: 8px; padding-right: 12px; }
 }
+
+/* Fase 2: voz */
+.orb.listening { background: var(--err); border-color: var(--err); animation: pulse 1.2s ease-in-out infinite; }
+.orb.speaking { background: var(--accent); animation: pulse 0.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .orb.listening, .orb.speaking { animation: none; } }
+.mic-live { color: var(--err); font-size: 12px; font-weight: 600; }
+.composer .mic { background: var(--panel-2); border: 1px solid var(--line); font-size: 18px; padding: 8px 14px; }
+.composer .stop { background: var(--err); color: #2a0606; }
+.voice-panel { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px 20px; padding: 12px 20px; border-top: 1px solid var(--line); background: var(--panel); font-size: 13px; }
+.voice-panel label { display: grid; gap: 4px; color: var(--muted); }
+.voice-panel label.check { display: flex; align-items: center; gap: 8px; }
