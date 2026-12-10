@@ -1,0 +1,68 @@
+"""Configuração do núcleo.
+
+Valores vêm de variáveis de ambiente com prefixo ``JARVIS_`` ou de um arquivo ``.env``.
+Segredos (chaves de API) NÃO ficam aqui: ficam no Keychain (ver ``secrets.py``).
+"""
+
+from __future__ import annotations
+
+import sys
+from functools import lru_cache
+from pathlib import Path
+from typing import Literal
+
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+ProviderName = Literal["ollama", "gemini", "mock"]
+
+
+def default_data_dir() -> Path:
+    if sys.platform == "darwin":
+        return Path.home() / "Library" / "Application Support" / "Jarvis"
+    return Path.home() / ".jarvis"
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_prefix="JARVIS_", env_file=".env", extra="ignore")
+
+    data_dir: Path = Field(default_factory=default_data_dir)
+    host: str = "127.0.0.1"
+    port: int = 8765
+
+    # Provedor de IA. Só opções gratuitas: Ollama (local) e Gemini (plano gratuito).
+    provider: ProviderName = "ollama"
+    ollama_url: str = "http://127.0.0.1:11434"
+    ollama_model: str = "gemma3:4b"
+    gemini_model: str = "gemini-3.6-flash"
+    provider_timeout_s: float = 90.0
+
+    # Conversa
+    history_turns: int = 20
+    max_user_chars: int = 8000
+
+    # Limite de uso: número máximo de chamadas ao provedor por mês (0 = sem limite).
+    monthly_request_limit: int = 3000
+
+    # Origem permitida para a interface web em modo de desenvolvimento (Vite).
+    dev_cors_origin: str | None = None
+
+    # Pasta com a interface web compilada (web/dist). Vazio = procurar no repositório.
+    web_dist: Path | None = None
+
+    @property
+    def db_path(self) -> Path:
+        return self.data_dir / "jarvis.db"
+
+    @property
+    def log_dir(self) -> Path:
+        return self.data_dir / "logs"
+
+    def ensure_dirs(self) -> None:
+        self.data_dir.mkdir(parents=True, exist_ok=True)
+        self.log_dir.mkdir(parents=True, exist_ok=True)
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
