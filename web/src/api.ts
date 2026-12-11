@@ -34,6 +34,19 @@ export type VoiceState = {
   muted: boolean;
 };
 
+export type MemoryKind = "profile" | "fact" | "project" | "episode";
+export type Memory = {
+  id: string;
+  kind: MemoryKind;
+  subject: string;
+  content: string;
+  source: string;
+  status: "active" | "pending";
+  conversation_id: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
 const TOKEN_KEY = "jarvis.token";
 
 export const tokenStore = {
@@ -88,6 +101,17 @@ export const api = {
   voiceState: () => call<VoiceState>("/voice/state"),
   setMuted: (muted: boolean) =>
     call<{ muted: boolean }>("/voice/control", { method: "PUT", body: JSON.stringify({ muted }) }),
+  memories: (params: { q?: string; status?: string } = {}) => {
+    const qs = new URLSearchParams(
+      Object.entries(params).filter(([, v]) => v) as [string, string][],
+    ).toString();
+    return call<Memory[]>(`/memories${qs ? `?${qs}` : ""}`);
+  },
+  addMemory: (m: { content: string; kind: MemoryKind; subject: string }) =>
+    call<Memory>("/memories", { method: "POST", body: JSON.stringify(m) }),
+  updateMemory: (id: string, patch: Partial<Pick<Memory, "content" | "kind" | "subject" | "status">>) =>
+    call<Memory>(`/memories/${id}`, { method: "PATCH", body: JSON.stringify(patch) }),
+  deleteMemory: (id: string) => call<void>(`/memories/${id}`, { method: "DELETE" }),
   messages: (id: string) => call<Message[]>(`/conversations/${id}/messages`),
   send: (id: string, text: string) =>
     call<{ user: Message; assistant: Message }>(`/conversations/${id}/messages`, {

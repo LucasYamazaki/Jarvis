@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.4.0] - Fase 4: memória (em revisão)
+
+### Adicionado
+- Tabela `memories` com busca FTS5 sem acentos; tipos Perfil, Fato, Projeto e Episódio; origem
+  e data em cada item.
+- Comandos falados ou digitados: "lembre que", "não guarde isso", "esqueça que".
+- Memórias relevantes + perfil entram no prompt como dados, com data e origem.
+- Painel Memória: guardar, buscar, corrigir, apagar, aceitar sugestões.
+- `jarvis memory-import` para trazer o JSON do protótipo como sugestões pendentes.
+- Recusa de senhas, tokens, CPF e cartões; auditoria de todas as operações.
+
 ## [0.3.0] - Fase 3: mãos-livres no Mac (em revisão)
 
 ### Adicionado

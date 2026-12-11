@@ -3,8 +3,8 @@
 Assistente pessoal por voz e texto, em português, que roda no seu Mac e conversa também pelo
 iPhone. Esta é a reconstrução descrita na especificação v1.0 (dezembro de 2026).
 
-**Estado atual: Fases 1 a 3 (núcleo, chat web, voz no navegador e modo mãos-livres no Mac).**
-Memória e ferramentas chegam nas próximas fases; veja [docs/roadmap.md](docs/roadmap.md).
+**Estado atual: Fases 1 a 4 (núcleo, chat web, voz no navegador, mãos-livres no Mac e memória).**
+Ferramentas chegam na Fase 5; veja [docs/roadmap.md](docs/roadmap.md).
 
 Tudo é gratuito: a IA roda no próprio Mac (Ollama) ou no plano gratuito do Gemini.
 
@@ -71,6 +71,26 @@ Gerenciar Vozes → Português (Brasil) e baixe uma voz "Aprimorada" ou "Premium
 Diga **"hey Jarvis"** sem abrir nada. Palavra-chave, transcrição e voz rodam no próprio Mac.
 Instalação e uso em [voice/README.md](voice/README.md).
 
+## Memória (Fase 4)
+
+O Jarvis só guarda o que você pede, e você vê tudo no painel **🧠 Memória**.
+
+- **Guardar:** "lembre que …", "anote que …", "guarde que …" (por texto ou voz).
+- **Desfazer:** "não guarde isso" apaga o que foi guardado nesta conversa.
+- **Esquecer:** "esqueça que …"; se houver mais de uma parecida, ele pergunta.
+- **Consultar:** "o que você lembra sobre o projeto X?". Antes de cada resposta, ele busca as
+  memórias relevantes (sem acento, por palavra) e sempre inclui as de Perfil.
+- **Painel:** guardar, corrigir, apagar, buscar e aceitar/descartar sugestões.
+- Senhas, tokens, CPF e números de cartão são recusados.
+
+**Trazer a memória do protótipo antigo** (entra como sugestão, para você revisar):
+
+```bash
+git show 736b66e:jarvis_memory.json > /tmp/memoria-antiga.json
+cd core && uv run jarvis memory-import /tmp/memoria-antiga.json
+rm /tmp/memoria-antiga.json
+```
+
 ## Comandos
 
 | Comando (em `core/`) | O que faz |
@@ -79,6 +99,7 @@ Instalação e uso em [voice/README.md](voice/README.md).
 | `uv run jarvis pair <nome>` | Gera token para um dispositivo |
 | `uv run jarvis devices` / `revoke <id>` | Lista ou revoga dispositivos |
 | `uv run jarvis secret set\|status\|delete gemini_api_key` | Gerencia a chave no Keychain |
+| `uv run jarvis memory-import <arquivo.json>` | Importa memória antiga como sugestões |
 | `uv run jarvis doctor` | Diagnóstico dos provedores |
 
 ## Usar no iPhone

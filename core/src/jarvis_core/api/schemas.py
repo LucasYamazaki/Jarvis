@@ -79,3 +79,30 @@ class VoiceStateOut(BaseModel):
 
 class VoiceControl(BaseModel):
     muted: bool
+
+
+class MemoryOut(BaseModel):
+    id: str
+    kind: str
+    subject: str
+    content: str
+    source: str
+    status: str
+    conversation_id: str | None
+    created_at: datetime
+    updated_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
+class MemoryIn(BaseModel):
+    content: str = Field(min_length=1, max_length=2000)
+    kind: str = "fact"
+    subject: str = Field(default="", max_length=100)
+
+
+class MemoryPatch(BaseModel):
+    content: str | None = Field(default=None, min_length=1, max_length=2000)
+    kind: str | None = None
+    subject: str | None = Field(default=None, max_length=100)
+    status: str | None = None

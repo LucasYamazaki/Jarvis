@@ -9,6 +9,7 @@ import {
   type VoiceState,
 } from "./api";
 import Login from "./Login";
+import MemoryPanel from "./MemoryPanel";
 import { useVoiceSettings } from "./useVoiceSettings";
 import {
   isEndCommand,
@@ -61,6 +62,7 @@ function Shell({ onLogout }: { onLogout: () => void }) {
   const [showVoice, setShowVoice] = useState(false);
   const [voice, updateVoice] = useVoiceSettings();
   const [mac, setMac] = useState<VoiceState | null>(null);
+  const [view, setView] = useState<"chat" | "memory">("chat");
   const stateRef = useRef<JarvisState>("idle");
   const cancelListen = useRef<() => void>(() => {});
   const turnId = useRef(0);
@@ -268,10 +270,20 @@ function Shell({ onLogout }: { onLogout: () => void }) {
           onClick={() => {
             justCreated.current = null;
             setCurrent(null);
+            setView("chat");
             setMenuOpen(false);
           }}
         >
           + Nova conversa
+        </button>
+        <button
+          className={`nav-item ${view === "memory" ? "active" : ""}`}
+          onClick={() => {
+            setView("memory");
+            setMenuOpen(false);
+          }}
+        >
+          🧠 Memória
         </button>
         <nav aria-label="Conversas">
           {convs.map((c) => (
@@ -280,6 +292,7 @@ function Shell({ onLogout }: { onLogout: () => void }) {
                 className="conv-title"
                 onClick={() => {
                   justCreated.current = null;
+                  setView("chat");
                   setCurrent(c.id);
                   setMenuOpen(false);
                 }}
@@ -355,6 +368,10 @@ function Shell({ onLogout }: { onLogout: () => void }) {
           </div>
         )}
 
+        {view === "memory" ? (
+          <MemoryPanel onError={handle} />
+        ) : (
+          <>
         <section className="messages" aria-live="polite">
           {messages.length === 0 && (
             <div className="empty">
@@ -474,6 +491,8 @@ function Shell({ onLogout }: { onLogout: () => void }) {
             ⚙
           </button>
         </form>
+          </>
+        )}
       </main>
     </div>
   );
