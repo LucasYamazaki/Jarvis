@@ -40,7 +40,8 @@ class OllamaProvider:
             ) from e
         except httpx.HTTPError as e:
             raise ProviderError(
-                "Não consegui falar com o Ollama. Ele está aberto? (ollama serve)", retryable=True
+                "Não consegui falar com o Ollama. Inicie com: brew services start ollama",
+                retryable=True,
             ) from e
         if r.status_code == 404:
             raise ProviderError(

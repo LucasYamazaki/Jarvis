@@ -18,14 +18,18 @@ transcrição.
 
 Pré-requisito: o núcleo rodando (`./scripts/start.sh` na raiz).
 
+O `download-model` baixa o modelo da palavra-chave (cerca de 7 MB). O `jarvis pair mac-voz` mostra
+um token: copie e cole quando `setup-token` pedir (ele fica no Keychain). O `doctor` deve mostrar
+tudo OK antes do `run`.
+
 ```bash
 brew install yap portaudio
 cd voice
 uv sync
-uv run jarvis-voice download-model             # ~7 MB
-(cd ../core && uv run jarvis pair mac-voz)     # copie o token
-uv run jarvis-voice setup-token                # cole o token (vai para o Keychain)
-uv run jarvis-voice doctor                     # tudo deve estar OK
+uv run jarvis-voice download-model
+(cd ../core && uv run jarvis pair mac-voz)
+uv run jarvis-voice setup-token
+uv run jarvis-voice doctor
 uv run jarvis-voice run
 ```
 

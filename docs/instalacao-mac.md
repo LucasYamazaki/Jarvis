@@ -19,19 +19,28 @@ cd Jarvis
 
 ## 3. IA local
 
+Inicie o Ollama em segundo plano (ele volta sozinho quando o Mac reinicia) e baixe o modelo, que
+tem cerca de 3,3 GB:
+
 ```bash
-ollama serve &               # ou abra o app Ollama
-ollama pull gemma3:4b        # ~3,3 GB
+brew services start ollama
+ollama pull gemma3:4b
 ```
 
 Opcional, Gemini grátis: `cd core && uv run jarvis secret set gemini_api_key`.
 
 ## 4. Núcleo e interface
 
+Inicie o núcleo e deixe este terminal aberto:
+
 ```bash
-./scripts/start.sh                    # deixe rodando
-# em outro terminal:
-cd core && uv run jarvis pair mac     # copie o token
+./scripts/start.sh
+```
+
+Em outro terminal, na pasta Jarvis, gere o token deste Mac e copie o que aparecer:
+
+```bash
+cd core && uv run jarvis pair mac
 ```
 
 Abra http://127.0.0.1:8765 no Safari e cole o token.
@@ -48,11 +57,13 @@ diga "obrigado, Jarvis".
 
 ## 6. Mãos-livres
 
+O comando `jarvis pair mac-voz` mostra um token novo: copie e cole quando `setup-token` pedir.
+
 ```bash
 cd voice
 uv sync
 uv run jarvis-voice download-model
-(cd ../core && uv run jarvis pair mac-voz)   # copie o token
+(cd ../core && uv run jarvis pair mac-voz)
 uv run jarvis-voice setup-token
 uv run jarvis-voice doctor
 uv run jarvis-voice run

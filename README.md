@@ -19,10 +19,12 @@ Tudo é gratuito: a IA roda no próprio Mac (Ollama) ou no plano gratuito do Gem
 
 ## Instalação
 
+O `start.sh` compila a interface e inicia o Jarvis em http://127.0.0.1:8765:
+
 ```bash
 git clone https://github.com/LucasYamazaki/Jarvis.git
 cd Jarvis
-./scripts/start.sh            # compila a interface e inicia em http://127.0.0.1:8765
+./scripts/start.sh
 ```
 
 Em outro terminal, gere o token deste Mac e cole na tela de login:
@@ -36,9 +38,11 @@ uv run jarvis pair mac
 
 **Opção A: Ollama, local e privado (padrão).** Nada sai do Mac.
 
+Inicie o Ollama em segundo plano e baixe o modelo (cerca de 3,3 GB, cabe nos 8 GB):
+
 ```bash
-ollama serve                 # se o app não estiver aberto
-ollama pull gemma3:4b        # ~3,3 GB; cabe nos 8 GB
+brew services start ollama
+ollama pull gemma3:4b
 ```
 
 Modelos menores se ficar lento: `gemma3:1b` ou `qwen3:1.7b`
@@ -138,7 +142,11 @@ por uma rede privada (Tailscale), sem abrir portas. Para testar já na rede de c
 ```bash
 cd core && uv sync && uv run pytest && uv run ruff check src tests && uv run mypy src
 cd web && npm install && npm test && npm run build
-# interface com recarga automática:
+```
+
+Interface com recarga automática, cada linha em um terminal:
+
+```bash
 cd core && JARVIS_DEV_CORS_ORIGIN=http://localhost:5173 uv run jarvis serve
 cd web && npm run dev
 ```
@@ -147,7 +155,7 @@ cd web && npm run dev
 
 | Sintoma | Causa provável | Como resolver |
 | --- | --- | --- |
-| "Não consegui falar com o Ollama" | Ollama fechado | `ollama serve` ou abra o app |
+| "Não consegui falar com o Ollama" | Ollama fechado | `brew services start ollama` |
 | "O modelo ... não está instalado" | Modelo não baixado | `ollama pull gemma3:4b` |
 | Respostas muito lentas | Pouca RAM livre | Feche apps ou use `gemma3:1b` |
 | "Limite do plano gratuito do Gemini" | Cota diária/minuto | Aguarde ou troque para Ollama |
