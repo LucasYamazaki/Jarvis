@@ -3,8 +3,8 @@
 Assistente pessoal por voz e texto, em português, que roda no seu Mac e conversa também pelo
 iPhone. Esta é a reconstrução descrita na especificação v1.0 (dezembro de 2026).
 
-**Estado atual: Fase 1 (núcleo + chat web).** Voz, wake word, memória e ferramentas chegam nas
-próximas fases; veja [docs/roadmap.md](docs/roadmap.md).
+**Estado atual: Fases 1 e 2 (núcleo, chat web e voz no navegador).** Wake word, memória e
+ferramentas chegam nas próximas fases; veja [docs/roadmap.md](docs/roadmap.md).
 
 Tudo é gratuito: a IA roda no próprio Mac (Ollama) ou no plano gratuito do Gemini.
 
@@ -51,6 +51,21 @@ gratuito, o Google pode usar o conteúdo para melhorar produtos.
 
 Sem nenhuma das duas, use "simulado": as respostas aparecem marcadas como simuladas.
 
+## Voz (Fase 2)
+
+No Safari do Mac ou do iPhone, toque no 🎤 e fale. O Jarvis responde em voz alta e, no **modo
+conversa**, volta a ouvir sozinho por uma fala, sem precisar tocar de novo.
+
+- **Parar:** botão ■ Parar, tecla Esc, ou diga "pare", "espera" ou "Jarvis, cancela".
+- **Encerrar a conversa por voz:** "obrigado, Jarvis", "tchau" ou "valeu".
+- **⚙ ao lado de Enviar:** escolher a voz pt-BR, velocidade, modo conversa e se respostas
+  digitadas também devem ser lidas.
+- O indicador vermelho "microfone ativo" aparece sempre que o microfone está aberto.
+
+Requisitos no Mac: Ajustes do Sistema → Teclado → Ditado ativado (o Safari usa o reconhecimento da
+Apple). Para vozes melhores: Ajustes → Acessibilidade → Conteúdo Falado → Voz do Sistema →
+Gerenciar Vozes → Português (Brasil) e baixe uma voz "Aprimorada" ou "Premium" (grátis).
+
 ## Comandos
 
 | Comando (em `core/`) | O que faz |
@@ -87,6 +102,10 @@ cd web && npm run dev
 | Respostas muito lentas | Pouca RAM livre | Feche apps ou use `gemma3:1b` |
 | "Limite do plano gratuito do Gemini" | Cota diária/minuto | Aguarde ou troque para Ollama |
 | Volta para a tela de token | Token revogado ou banco novo | `jarvis pair` de novo |
+| 🎤 desabilitado | Navegador sem reconhecimento de voz | Use o Safari (Firefox não tem) |
+| "Permissão de microfone negada" | Safari bloqueou o microfone | Safari → Ajustes para Este Site → Microfone: Permitir |
+| Voz robótica | Voz compacta instalada | Baixe uma voz pt-BR "Aprimorada" (ver Voz) |
+| No iPhone o microfone não abre por HTTP | iOS exige conexão segura para microfone | Use o acesso por Tailscale com HTTPS (Fase 6) |
 
 Logs: `~/Library/Application Support/Jarvis/logs/jarvis.log` (sem segredos).
 

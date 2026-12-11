@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.2.0] - Fase 2: voz no navegador (em revisão)
+
+### Adicionado
+- Botão 🎤 com reconhecimento de fala em pt-BR (Web Speech API do Safari) e transcrição ao vivo.
+- Respostas lidas em voz alta com vozes pt-BR do sistema, sem markdown, links ou blocos de código.
+- Modo conversa: após responder, o Jarvis volta a ouvir na mesma conversa.
+- Parada imediata: botão Parar, tecla Esc e comandos "pare", "espera", "Jarvis, cancela".
+- Encerramento por voz ("obrigado, Jarvis", "tchau") e indicador "microfone ativo".
+- Painel de voz: escolha da voz, velocidade, modo conversa e leitura de respostas digitadas.
+- Estados visuais Ouvindo e Falando.
+
 ## [0.1.0] - Fase 1: núcleo (em revisão)
 
 ### Adicionado

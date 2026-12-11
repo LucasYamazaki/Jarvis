@@ -23,6 +23,9 @@
 | Ollama | Lugar nenhum (local) | Opção mais privada |
 | Gemini (grátis) | Google | No plano gratuito, o Google pode usar o conteúdo para melhorar produtos |
 | Simulado | Lugar nenhum | Sem IA |
+| Voz no Safari (Fase 2) | Apple | O reconhecimento do Safari (Web Speech API) pode processar o áudio da fala nos servidores da Apple. Só a fala após tocar no 🎤 é captada; nada é gravado pelo Jarvis |
+| Voz no Chrome | Google | Idem, nos servidores do Google. Prefira o Safari |
+| Leitura em voz alta | Lugar nenhum | Vozes do sistema, locais |
 
 ## Dados pessoais no repositório
 
@@ -35,4 +38,6 @@ repositório privado. Limpar o histórico exige reescrita (force push) e só ser
 - Política central de permissões com níveis de risco (baixo, médio, alto, crítico) e confirmação.
 - Lista de pastas autorizadas; nenhuma ferramenta de terminal livre.
 - Conteúdo de páginas, e-mails e arquivos tratado como dado, nunca como instrução.
-- Botão global de parada (áudio e ações pendentes).
+- Botão global de parada já existe na interface (Fase 2): fecha o microfone, cala a voz e ignora
+  a resposta pendente. Ações de ferramentas pendentes entram nele na Fase 5.
+- Fase 3: STT nativo da Apple no Mac, 100% no aparelho, para o modo mãos-livres.
