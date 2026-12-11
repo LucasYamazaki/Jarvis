@@ -3,8 +3,8 @@
 Assistente pessoal por voz e texto, em português, que roda no seu Mac e conversa também pelo
 iPhone. Esta é a reconstrução descrita na especificação v1.0 (dezembro de 2026).
 
-**Estado atual: Fases 1 e 2 (núcleo, chat web e voz no navegador).** Wake word, memória e
-ferramentas chegam nas próximas fases; veja [docs/roadmap.md](docs/roadmap.md).
+**Estado atual: Fases 1 a 3 (núcleo, chat web, voz no navegador e modo mãos-livres no Mac).**
+Memória e ferramentas chegam nas próximas fases; veja [docs/roadmap.md](docs/roadmap.md).
 
 Tudo é gratuito: a IA roda no próprio Mac (Ollama) ou no plano gratuito do Gemini.
 
@@ -66,6 +66,11 @@ Requisitos no Mac: Ajustes do Sistema → Teclado → Ditado ativado (o Safari u
 Apple). Para vozes melhores: Ajustes → Acessibilidade → Conteúdo Falado → Voz do Sistema →
 Gerenciar Vozes → Português (Brasil) e baixe uma voz "Aprimorada" ou "Premium" (grátis).
 
+## Modo mãos-livres no Mac (Fase 3)
+
+Diga **"hey Jarvis"** sem abrir nada. Palavra-chave, transcrição e voz rodam no próprio Mac.
+Instalação e uso em [voice/README.md](voice/README.md).
+
 ## Comandos
 
 | Comando (em `core/`) | O que faz |
@@ -113,6 +118,7 @@ Logs: `~/Library/Application Support/Jarvis/logs/jarvis.log` (sem segredos).
 
 ```
 core/     núcleo Python (API, orquestrador, provedores, banco)
+voice/    serviço de voz do Mac (palavra-chave, fala→texto, texto→fala)
 web/      interface React (PWA)
 docs/     arquitetura, segurança, roadmap e decisões
 legacy/   protótipo de 2025, só para referência

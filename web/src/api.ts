@@ -26,6 +26,14 @@ export type Status = {
   device: string;
 };
 
+export type VoiceState = {
+  state: string;
+  detail: string;
+  updated_at: string | null;
+  online: boolean;
+  muted: boolean;
+};
+
 const TOKEN_KEY = "jarvis.token";
 
 export const tokenStore = {
@@ -77,6 +85,9 @@ export const api = {
   conversations: () => call<Conversation[]>("/conversations"),
   createConversation: () => call<Conversation>("/conversations", { method: "POST" }),
   deleteConversation: (id: string) => call<void>(`/conversations/${id}`, { method: "DELETE" }),
+  voiceState: () => call<VoiceState>("/voice/state"),
+  setMuted: (muted: boolean) =>
+    call<{ muted: boolean }>("/voice/control", { method: "PUT", body: JSON.stringify({ muted }) }),
   messages: (id: string) => call<Message[]>(`/conversations/${id}/messages`),
   send: (id: string, text: string) =>
     call<{ user: Message; assistant: Message }>(`/conversations/${id}/messages`, {

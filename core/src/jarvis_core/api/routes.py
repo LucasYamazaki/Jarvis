@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import timedelta
+
 from fastapi import APIRouter, HTTPException, Request, status
 from sqlalchemy import select
 
@@ -17,6 +19,9 @@ from .schemas import (
     SendIn,
     SendOut,
     StatusOut,
+    VoiceControl,
+    VoiceStateIn,
+    VoiceStateOut,
 )
 
 PROVIDERS = ["ollama", "gemini", "mock"]
@@ -125,3 +130,61 @@ def list_audit(session: SessionDep, device: DeviceDep, limit: int = 50) -> list[
     return list(
         session.scalars(select(AuditEvent).order_by(AuditEvent.ts.desc()).limit(min(limit, 500)))
     )
+
+
+# ---- Serviço de voz do Mac (Fase 3) ------------------------------------------
+# Estado só em memória: informativo para a interface. O "mudo" é o botão de desligar
+# microfone e palavra-chave imediatamente (spec 5.2).
+VOICE_STATES = {"mic_off", "waiting_wake", "listening", "processing", "speaking", "error"}
+
+
+def _voice(request: Request) -> dict:  # type: ignore[type-arg]
+    v = getattr(request.app.state, "voice", None)
+    if v is None:
+        v = request.app.state.voice = {
+            "state": "offline",
+            "detail": "",
+            "updated_at": None,
+            "muted": False,
+        }
+    return v  # type: ignore[no-any-return]
+
+
+def _voice_out(v: dict) -> VoiceStateOut:  # type: ignore[type-arg]
+    ts = v["updated_at"]
+    online = ts is not None and utcnow() - ts < timedelta(seconds=30)
+    return VoiceStateOut(
+        state=v["state"] if online else "offline",
+        detail=v["detail"],
+        updated_at=ts,
+        online=online,
+        muted=v["muted"],
+    )
+
+
+@router.get("/voice/state", response_model=VoiceStateOut)
+def get_voice_state(request: Request, device: DeviceDep) -> VoiceStateOut:
+    return _voice_out(_voice(request))
+
+
+@router.put("/voice/state", response_model=VoiceStateOut)
+def put_voice_state(body: VoiceStateIn, request: Request, device: DeviceDep) -> VoiceStateOut:
+    if body.state not in VOICE_STATES:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Estado de voz inválido")
+    v = _voice(request)
+    v.update(state=body.state, detail=body.detail, updated_at=utcnow())
+    return _voice_out(v)
+
+
+@router.get("/voice/control", response_model=VoiceControl)
+def get_voice_control(request: Request, device: DeviceDep) -> VoiceControl:
+    return VoiceControl(muted=_voice(request)["muted"])
+
+
+@router.put("/voice/control", response_model=VoiceControl)
+def put_voice_control(
+    body: VoiceControl, request: Request, session: SessionDep, device: DeviceDep
+) -> VoiceControl:
+    _voice(request)["muted"] = body.muted
+    audit.record(session, "voice.mute", "ok", device.id, muted=body.muted)
+    return VoiceControl(muted=body.muted)

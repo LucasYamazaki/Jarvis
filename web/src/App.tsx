@@ -1,5 +1,13 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import { api, ApiError, tokenStore, type Conversation, type Message, type Status } from "./api";
+import {
+  api,
+  ApiError,
+  tokenStore,
+  type Conversation,
+  type Message,
+  type Status,
+  type VoiceState,
+} from "./api";
 import Login from "./Login";
 import { useVoiceSettings } from "./useVoiceSettings";
 import {
@@ -13,7 +21,18 @@ import {
   ttsSupported,
 } from "./voice";
 
-// Estados visuais da spec (9.2). "Aguardando palavra-chave" entra na Fase 3.
+// Estados do serviço de voz do Mac (Fase 3).
+const MAC_LABEL: Record<string, string> = {
+  offline: "desligado",
+  mic_off: "microfone desligado",
+  waiting_wake: "aguardando “hey Jarvis”",
+  listening: "ouvindo",
+  processing: "processando",
+  speaking: "falando",
+  error: "erro",
+};
+
+// Estados visuais da spec (9.2).
 export type JarvisState = "idle" | "listening" | "processing" | "speaking" | "error";
 const STATE_LABEL: Record<JarvisState, string> = {
   idle: "Pronto",
@@ -41,6 +60,7 @@ function Shell({ onLogout }: { onLogout: () => void }) {
   const [interim, setInterim] = useState("");
   const [showVoice, setShowVoice] = useState(false);
   const [voice, updateVoice] = useVoiceSettings();
+  const [mac, setMac] = useState<VoiceState | null>(null);
   const stateRef = useRef<JarvisState>("idle");
   const cancelListen = useRef<() => void>(() => {});
   const turnId = useRef(0);
@@ -77,6 +97,32 @@ function Shell({ onLogout }: { onLogout: () => void }) {
   useEffect(() => {
     refresh();
   }, [refresh]);
+
+  // Estado do serviço de voz do Mac (palavra-chave), atualizado a cada 3 s.
+  useEffect(() => {
+    let alive = true;
+    const tick = () =>
+      api
+        .voiceState()
+        .then((v) => alive && setMac(v))
+        .catch(() => {});
+    tick();
+    const t = setInterval(tick, 3000);
+    return () => {
+      alive = false;
+      clearInterval(t);
+    };
+  }, []);
+
+  async function toggleMacMic() {
+    if (!mac) return;
+    try {
+      const r = await api.setMuted(!mac.muted);
+      setMac({ ...mac, muted: r.muted });
+    } catch (e) {
+      handle(e);
+    }
+  }
 
   useEffect(() => {
     if (!current) return setMessages([]);
@@ -267,6 +313,16 @@ function Shell({ onLogout }: { onLogout: () => void }) {
             {STATE_LABEL[state]}
           </span>
           <div className="spacer" />
+          {mac && (mac.online || mac.muted) && (
+            <button
+              className={`mac-chip ${mac.muted ? "muted" : mac.state}`}
+              onClick={toggleMacMic}
+              data-testid="mac-voice"
+              title={mac.muted ? "Ligar o microfone do Mac" : "Desligar o microfone do Mac agora"}
+            >
+              Mac: {mac.muted ? "microfone desligado" : (MAC_LABEL[mac.state] ?? mac.state)}
+            </button>
+          )}
           {status && (
             <div className="provider">
               <label htmlFor="provider" className="sr-only">

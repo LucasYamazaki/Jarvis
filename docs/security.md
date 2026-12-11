@@ -26,6 +26,7 @@
 | Voz no Safari (Fase 2) | Apple | O reconhecimento do Safari (Web Speech API) pode processar o áudio da fala nos servidores da Apple. Só a fala após tocar no 🎤 é captada; nada é gravado pelo Jarvis |
 | Voz no Chrome | Google | Idem, nos servidores do Google. Prefira o Safari |
 | Leitura em voz alta | Lugar nenhum | Vozes do sistema, locais |
+| Mãos-livres no Mac (Fase 3) | Lugar nenhum | Palavra-chave, transcrição (SpeechTranscriber) e voz no Mac. Só o texto da pergunta vai ao provedor de IA escolhido |
 
 ## Dados pessoais no repositório
 
@@ -40,4 +41,7 @@ repositório privado. Limpar o histórico exige reescrita (force push) e só ser
 - Conteúdo de páginas, e-mails e arquivos tratado como dado, nunca como instrução.
 - Botão global de parada já existe na interface (Fase 2): fecha o microfone, cala a voz e ignora
   a resposta pendente. Ações de ferramentas pendentes entram nele na Fase 5.
-- Fase 3: STT nativo da Apple no Mac, 100% no aparelho, para o modo mãos-livres.
+- Fase 3 (feito): palavra-chave e transcrição 100% no Mac; nenhum áudio ambiente sai do
+  aparelho nem é gravado (só um WAV temporário por fala, apagado após transcrever). Botão de
+  desligar microfone na interface, auditado. O serviço de voz é um dispositivo pareado como
+  qualquer outro, com token próprio no Keychain.
