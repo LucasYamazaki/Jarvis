@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.5.0] - Fase 5: ferramentas seguras (em revisão)
+
+### Adicionado
+- Catálogo de 9 ferramentas gratuitas com contrato (schema, risco, timeout, repetição, auditoria).
+- Política central: baixo executa, médio confirma (configurável), alto sempre confirma, crítico
+  bloqueado; conteúdo externo nunca autoriza ação.
+- Protocolo `<tool>{json}</tool>` independente de provedor, até 3 passos por pergunta.
+- Confirmação por voz/texto ("sim"/"não") ou botão; expiração ao mudar de assunto; idempotência.
+- Parada global cancela ações pendentes.
+- Painel Ferramentas: ativar/desativar, confirmação e histórico de execuções.
+
 ## [0.4.0] - Fase 4: memória (em revisão)
 
 ### Adicionado

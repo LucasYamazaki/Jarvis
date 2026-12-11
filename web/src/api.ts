@@ -47,6 +47,30 @@ export type Memory = {
   updated_at: string;
 };
 
+export type Tool = {
+  name: string;
+  description: string;
+  risk: "baixo" | "medio" | "alto" | "critico";
+  enabled: boolean;
+  confirm: boolean;
+  confirm_configurable: boolean;
+  mac_only: boolean;
+  timeout_s: number;
+};
+
+export type Action = {
+  id: string;
+  conversation_id: string | null;
+  tool: string;
+  args: Record<string, unknown>;
+  risk: string;
+  status: "pending" | "ok" | "error" | "denied" | "cancelled";
+  result: Record<string, unknown> | null;
+  error: string | null;
+  duration_ms: number | null;
+  created_at: string;
+};
+
 const TOKEN_KEY = "jarvis.token";
 
 export const tokenStore = {
@@ -112,6 +136,18 @@ export const api = {
   updateMemory: (id: string, patch: Partial<Pick<Memory, "content" | "kind" | "subject" | "status">>) =>
     call<Memory>(`/memories/${id}`, { method: "PATCH", body: JSON.stringify(patch) }),
   deleteMemory: (id: string) => call<void>(`/memories/${id}`, { method: "DELETE" }),
+  tools: () => call<Tool[]>("/tools"),
+  setToolPolicy: (name: string, p: { enabled?: boolean; confirm?: boolean }) =>
+    call<Tool[]>(`/tools/${name}/policy`, { method: "PUT", body: JSON.stringify(p) }),
+  actions: (params: { status?: string; conversation_id?: string } = {}) => {
+    const qs = new URLSearchParams(
+      Object.entries(params).filter(([, v]) => v) as [string, string][],
+    ).toString();
+    return call<Action[]>(`/actions${qs ? `?${qs}` : ""}`);
+  },
+  confirmAction: (id: string) => call<Message>(`/actions/${id}/confirm`, { method: "POST" }),
+  cancelAction: (id: string) => call<Action>(`/actions/${id}/cancel`, { method: "POST" }),
+  cancelPending: () => call<{ cancelled: number }>("/actions/cancel-pending", { method: "POST" }),
   messages: (id: string) => call<Message[]>(`/conversations/${id}/messages`),
   send: (id: string, text: string) =>
     call<{ user: Message; assistant: Message }>(`/conversations/${id}/messages`, {

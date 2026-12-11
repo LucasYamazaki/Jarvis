@@ -15,7 +15,12 @@ from jarvis_core.providers.mock import MockProvider
 
 @pytest.fixture
 def settings(tmp_path) -> Settings:
-    return Settings(data_dir=tmp_path, provider="mock", web_dist=tmp_path / "sem-web")
+    return Settings(
+        data_dir=tmp_path,
+        provider="mock",
+        web_dist=tmp_path / "sem-web",
+        allowed_dirs=[tmp_path / "notas"],
+    )
 
 
 @pytest.fixture

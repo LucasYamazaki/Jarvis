@@ -3,16 +3,18 @@
 Assistente pessoal por voz e texto, em português, que roda no seu Mac e conversa também pelo
 iPhone. Esta é a reconstrução descrita na especificação v1.0 (dezembro de 2026).
 
-**Estado atual: Fases 1 a 4 (núcleo, chat web, voz no navegador, mãos-livres no Mac e memória).**
-Ferramentas chegam na Fase 5; veja [docs/roadmap.md](docs/roadmap.md).
+**Estado atual: MVP completo (Fases 1 a 5):** chat, voz no navegador, mãos-livres no Mac,
+memória e ferramentas seguras. Próximos passos em [docs/roadmap.md](docs/roadmap.md).
 
 Tudo é gratuito: a IA roda no próprio Mac (Ollama) ou no plano gratuito do Gemini.
+
+> Roteiro passo a passo com validação de cada fase: [docs/instalacao-mac.md](docs/instalacao-mac.md).
 
 ## Pré-requisitos (Mac)
 
 - macOS 26 em Apple Silicon (testado para M2 com 8 GB)
 - [Homebrew](https://brew.sh)
-- `brew install uv node`
+- `brew install uv node ollama yap portaudio`
 - Para IA local: `brew install ollama` (ou o app em ollama.com)
 
 ## Instalação
@@ -90,6 +92,28 @@ git show 736b66e:jarvis_memory.json > /tmp/memoria-antiga.json
 cd core && uv run jarvis memory-import /tmp/memoria-antiga.json
 rm /tmp/memoria-antiga.json
 ```
+
+## Ferramentas (Fase 5)
+
+O Jarvis pode agir, sempre passando pela política de permissões (painel **🛠 Ferramentas**):
+
+| Ferramenta | Risco | Exemplo de pedido |
+| --- | --- | --- |
+| `data_hora` | baixo | "que dia é hoje?" |
+| `clima` | baixo | "vai chover amanhã em Campinas?" (Open-Meteo, grátis) |
+| `wikipedia` | baixo | "quem foi Santos Dumont?" (com link da fonte) |
+| `ler_pagina` | baixo | "resuma https://…" |
+| `listar_arquivos` / `buscar_arquivos` | baixo | "que arquivos tenho na pasta do Jarvis?" |
+| `criar_nota` | médio | "crie uma nota com a lista de compras" (nunca sobrescreve) |
+| `abrir_app` | médio | "abra o Spotify" (só apps da lista permitida) |
+| `abrir_site` | médio | "abra o site do clima tempo" |
+
+- **Risco médio pede "sim"** (por voz, texto ou botão Confirmar). Dá para desligar por ferramenta.
+- Depois de ler uma página ou arquivo, qualquer ação acima de baixo **sempre** pede "sim".
+- **Parar (Esc ou ■)** também cancela ações que ainda não começaram.
+- Arquivos só em `~/Documents/Jarvis` (mude com `JARVIS_ALLOWED_DIRS='["~/Documents/Jarvis"]'`).
+- Apps permitidos: `JARVIS_ALLOWED_APPS='["Safari","Notes","Spotify"]'`.
+- Não existe ferramenta de terminal, exclusão de arquivos, envio de mensagens ou compras.
 
 ## Comandos
 
