@@ -1,8 +1,25 @@
+# Python
+.venv/
 venv/
 __pycache__/
 *.pyc
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+
+# Node
+node_modules/
+web/dist/
+
+# Segredos e dados pessoais: nunca no Git
+.env
+*.env.local
+jarvis_memory.json
+*.db
+*.db-wal
+*.db-shm
+
+# Áudio e logs
 *.wav
 *.log
 .DS_Store
-.env
-

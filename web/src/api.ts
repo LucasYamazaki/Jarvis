@@ -1,0 +1,86 @@
+// Cliente da API do núcleo. O token do dispositivo fica só neste navegador.
+
+export type Message = {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  provider: string | null;
+  model: string | null;
+  simulated: boolean;
+  latency_ms: number | null;
+  created_at: string;
+};
+
+export type Conversation = { id: string; title: string; created_at: string; updated_at: string };
+
+export type Status = {
+  version: string;
+  provider: string;
+  model: string;
+  provider_ok: boolean;
+  provider_detail: string;
+  simulated: boolean;
+  available_providers: string[];
+  requests_this_month: number;
+  monthly_request_limit: number;
+  device: string;
+};
+
+const TOKEN_KEY = "jarvis.token";
+
+export const tokenStore = {
+  get: () => localStorage.getItem(TOKEN_KEY) ?? "",
+  set: (t: string) => localStorage.setItem(TOKEN_KEY, t),
+  clear: () => localStorage.removeItem(TOKEN_KEY),
+};
+
+export class ApiError extends Error {
+  constructor(
+    public status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(`/api${path}`, {
+      ...init,
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${tokenStore.get()}`,
+        ...(init.headers ?? {}),
+      },
+    });
+  } catch {
+    throw new ApiError(0, "Sem conexão com o núcleo do Jarvis.");
+  }
+  if (!res.ok) {
+    let detail = `Erro ${res.status}`;
+    try {
+      const body = await res.json();
+      if (typeof body.detail === "string") detail = body.detail;
+    } catch {
+      /* corpo sem JSON */
+    }
+    throw new ApiError(res.status, detail);
+  }
+  return res.status === 204 ? (undefined as T) : ((await res.json()) as T);
+}
+
+export const api = {
+  status: () => call<Status>("/status"),
+  setProvider: (provider: string) =>
+    call<Status>("/settings/provider", { method: "PUT", body: JSON.stringify({ provider }) }),
+  conversations: () => call<Conversation[]>("/conversations"),
+  createConversation: () => call<Conversation>("/conversations", { method: "POST" }),
+  deleteConversation: (id: string) => call<void>(`/conversations/${id}`, { method: "DELETE" }),
+  messages: (id: string) => call<Message[]>(`/conversations/${id}/messages`),
+  send: (id: string, text: string) =>
+    call<{ user: Message; assistant: Message }>(`/conversations/${id}/messages`, {
+      method: "POST",
+      body: JSON.stringify({ text }),
+    }),
+};

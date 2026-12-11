@@ -1,0 +1,64 @@
+from __future__ import annotations
+
+from datetime import datetime
+from typing import Any
+
+from pydantic import BaseModel, Field
+
+
+class MessageOut(BaseModel):
+    id: str
+    role: str
+    content: str
+    provider: str | None
+    model: str | None
+    simulated: bool
+    latency_ms: int | None
+    created_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
+class ConversationOut(BaseModel):
+    id: str
+    title: str
+    created_at: datetime
+    updated_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
+class SendIn(BaseModel):
+    text: str = Field(min_length=1)
+
+
+class SendOut(BaseModel):
+    user: MessageOut
+    assistant: MessageOut
+
+
+class ProviderIn(BaseModel):
+    provider: str
+
+
+class StatusOut(BaseModel):
+    version: str
+    provider: str
+    model: str
+    provider_ok: bool
+    provider_detail: str
+    simulated: bool
+    available_providers: list[str]
+    requests_this_month: int
+    monthly_request_limit: int
+    device: str
+
+
+class AuditOut(BaseModel):
+    id: str
+    ts: datetime
+    kind: str
+    outcome: str
+    detail: dict[str, Any] | None
+
+    model_config = {"from_attributes": True}

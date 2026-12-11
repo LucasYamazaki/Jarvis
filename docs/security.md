@@ -1,0 +1,38 @@
+# Segurança e privacidade
+
+## Implementado na Fase 1
+
+- **API autenticada.** Todo endpoint, exceto `/api/health`, exige token de dispositivo. O banco
+  guarda só o SHA-256 do token. Tokens podem ser revogados (`jarvis revoke`).
+- **Só localhost por padrão.** O servidor escuta em `127.0.0.1`. Acesso remoto apenas por VPN
+  (Tailscale, Fase 6); nunca abrir porta no roteador.
+- **Segredos no Keychain.** Chaves de API ficam no Keychain do macOS (`jarvis secret set`). Nunca em
+  código, `.env` versionado ou frontend. A chave do Gemini vai no cabeçalho, nunca na URL.
+- **Logs sem segredos.** Filtro remove tokens `Bearer`, `key=` e chaves `AIza...`. Logs rotativos
+  (5 × 2 MB).
+- **Auditoria.** Cada chamada à IA e mudança de configuração gera um `AuditEvent` com horário,
+  dispositivo, provedor e resultado, sem o conteúdo da conversa.
+- **Sem respostas inventadas.** Se o provedor falha, a API devolve erro (HTTP 502) e nada é
+  salvo como resposta.
+- **Limite de uso.** `JARVIS_MONTHLY_REQUEST_LIMIT` bloqueia chamadas acima do limite mensal.
+
+## Dados enviados a terceiros
+
+| Provedor | Para onde vai | Observação |
+| --- | --- | --- |
+| Ollama | Lugar nenhum (local) | Opção mais privada |
+| Gemini (grátis) | Google | No plano gratuito, o Google pode usar o conteúdo para melhorar produtos |
+| Simulado | Lugar nenhum | Sem IA |
+
+## Dados pessoais no repositório
+
+O protótipo antigo versionava `jarvis_memory.json` com dados pessoais. O arquivo foi removido da
+árvore e está no `.gitignore`, mas **continua no histórico do Git**. Recomendação: manter o
+repositório privado. Limpar o histórico exige reescrita (force push) e só será feito com aprovação.
+
+## Próximas fases
+
+- Política central de permissões com níveis de risco (baixo, médio, alto, crítico) e confirmação.
+- Lista de pastas autorizadas; nenhuma ferramenta de terminal livre.
+- Conteúdo de páginas, e-mails e arquivos tratado como dado, nunca como instrução.
+- Botão global de parada (áudio e ações pendentes).
