@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -13,7 +15,7 @@ from ..config import Settings, get_settings
 from ..db import Database
 from ..models import Setting
 from ..orchestrator import Orchestrator
-from ..providers import LLMProvider, build_provider
+from ..providers import LLMProvider, build_provider, close, warm
 from ..tools import ToolContext
 from .memory_routes import router as memory_router
 from .routes import PROVIDERS, router
@@ -48,7 +50,13 @@ def create_app(
                 name = row.value
         provider = build_provider(settings, name)
 
-    app = FastAPI(title="Jarvis", version=__version__)
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        await warm(app.state.orchestrator.provider)
+        yield
+        await close(app.state.orchestrator.provider)
+
+    app = FastAPI(title="Jarvis", version=__version__, lifespan=lifespan)
     app.state.settings = settings
     app.state.db = db
     app.state.orchestrator = Orchestrator(settings, provider, tool_ctx=tool_ctx)

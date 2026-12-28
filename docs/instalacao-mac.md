@@ -1,7 +1,7 @@
 # Instalação completa no Mac (roteiro de 20 minutos)
 
 Roteiro único para colocar o MVP inteiro de pé no MacBook Pro M2 (macOS 26) e validar cada fase.
-Tudo é gratuito.
+A IA usa o seu plano do Claude; o resto é gratuito.
 
 ## 1. Programas
 
@@ -17,7 +17,15 @@ git clone https://github.com/LucasYamazaki/Jarvis.git
 cd Jarvis
 ```
 
-## 3. IA local
+## 3. IA
+
+Entre na sua conta do Claude (abre o navegador):
+
+```bash
+(cd core && uv sync && uv run jarvis claude-login)
+```
+
+Reserva local, para quando o limite do plano acabar ou faltar internet:
 
 ```bash
 ollama serve &               # ou abra o app Ollama
@@ -36,7 +44,9 @@ cd core && uv run jarvis pair mac     # copie o token
 
 Abra http://127.0.0.1:8765 no Safari e cole o token.
 
-**Validar Fase 1:** escreva "Olá, Jarvis". A resposta deve vir com "gemma3:4b" embaixo.
+**Validar Fase 1:** escreva "Olá, Jarvis". A resposta deve vir com o modelo do Claude
+(por exemplo "claude-sonnet-5-6") embaixo. Se vier "gemma3:4b", foi a reserva que respondeu; se o
+seletor do topo mostrar "ollama", troque para "claude".
 
 ## 5. Voz no Safari
 

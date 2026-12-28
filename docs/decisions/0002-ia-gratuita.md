@@ -1,7 +1,7 @@
 # 0002: Somente provedores de IA gratuitos
 
 - Data: 10/12/2026
-- Estado: aceita (pedido do Lucas)
+- Estado: substituída em parte pela 0004 (o Claude passou a ser o padrão)
 
 ## Decisão
 

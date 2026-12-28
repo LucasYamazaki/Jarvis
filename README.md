@@ -6,7 +6,8 @@ iPhone. Esta é a reconstrução descrita na especificação v1.0 (dezembro de 2
 **Estado atual: MVP completo (Fases 1 a 5):** chat, voz no navegador, mãos-livres no Mac,
 memória e ferramentas seguras. Próximos passos em [docs/roadmap.md](docs/roadmap.md).
 
-Tudo é gratuito: a IA roda no próprio Mac (Ollama) ou no plano gratuito do Gemini.
+A IA é o Claude, usando o seu plano de assinatura (sem chave de API e sem cobrança por uso), com o
+Ollama local de reserva. Voz, memória e ferramentas são gratuitas.
 
 > Roteiro passo a passo com validação de cada fase: [docs/instalacao-mac.md](docs/instalacao-mac.md).
 
@@ -15,7 +16,7 @@ Tudo é gratuito: a IA roda no próprio Mac (Ollama) ou no plano gratuito do Gem
 - macOS 26 em Apple Silicon (testado para M2 com 8 GB)
 - [Homebrew](https://brew.sh)
 - `brew install uv node ollama yap portaudio`
-- Para IA local: `brew install ollama` (ou o app em ollama.com)
+- Para a reserva local: `brew install ollama` (ou o app em ollama.com)
 
 ## Instalação
 
@@ -32,9 +33,22 @@ cd Jarvis/core
 uv run jarvis pair mac
 ```
 
-## Escolher a IA (gratuita)
+## Escolher a IA
 
-**Opção A: Ollama, local e privado (padrão).** Nada sai do Mac.
+**Opção A: Claude, pelo seu plano (padrão).** Entre uma vez na sua conta:
+
+```bash
+cd core
+uv run jarvis claude-login
+```
+
+O navegador abre o login da Anthropic; o Jarvis não vê a sua senha nem guarda a credencial. O uso
+sai dos limites do plano, os mesmos do site e do Claude Code. Quando o limite acaba ou falta
+internet, o Ollama responde no lugar e o nome do modelo aparece embaixo da resposta.
+
+Para trocar o modelo, use `JARVIS_CLAUDE_MODEL` (`sonnet`, `opus` ou `haiku`) em `core/.env`.
+
+**Opção B: Ollama, local e privado (e reserva do Claude).** Nada sai do Mac.
 
 ```bash
 ollama serve                 # se o app não estiver aberto
@@ -44,14 +58,14 @@ ollama pull gemma3:4b        # ~3,3 GB; cabe nos 8 GB
 Modelos menores se ficar lento: `gemma3:1b` ou `qwen3:1.7b`
 (mude com `JARVIS_OLLAMA_MODEL`, veja `.env.example`).
 
-**Opção B: Gemini, plano gratuito.** Respostas melhores e mais rápidas, mas na nuvem e, no plano
+**Opção C: Gemini, plano gratuito.** Respostas melhores e mais rápidas, mas na nuvem e, no plano
 gratuito, o Google pode usar o conteúdo para melhorar produtos.
 
 1. Crie uma chave em [aistudio.google.com](https://aistudio.google.com/apikey).
 2. `uv run jarvis secret set gemini_api_key` (fica no Keychain, nunca em arquivo).
 3. Escolha "gemini" no seletor do topo da tela.
 
-Sem nenhuma das duas, use "simulado": as respostas aparecem marcadas como simuladas.
+Sem nenhuma delas, use "simulado": as respostas aparecem marcadas como simuladas.
 
 ## Voz (Fase 2)
 
@@ -122,6 +136,7 @@ O Jarvis pode agir, sempre passando pela política de permissões (painel **🛠
 | `uv run jarvis serve` | Inicia API e interface |
 | `uv run jarvis pair <nome>` | Gera token para um dispositivo |
 | `uv run jarvis devices` / `revoke <id>` | Lista ou revoga dispositivos |
+| `uv run jarvis claude-login` | Entra na sua conta do Claude |
 | `uv run jarvis secret set\|status\|delete gemini_api_key` | Gerencia a chave no Keychain |
 | `uv run jarvis memory-import <arquivo.json>` | Importa memória antiga como sugestões |
 | `uv run jarvis doctor` | Diagnóstico dos provedores |
@@ -147,6 +162,8 @@ cd web && npm run dev
 
 | Sintoma | Causa provável | Como resolver |
 | --- | --- | --- |
+| "Falta entrar na sua conta do Claude" ou "login venceu" | Sem login, ou ele expirou | `uv run jarvis claude-login` |
+| "Limite do plano do Claude atingido" | Uso do plano acabou | Espere o horário indicado; o Ollama responde até lá |
 | "Não consegui falar com o Ollama" | Ollama fechado | `ollama serve` ou abra o app |
 | "O modelo ... não está instalado" | Modelo não baixado | `ollama pull gemma3:4b` |
 | Respostas muito lentas | Pouca RAM livre | Feche apps ou use `gemma3:1b` |

@@ -1,7 +1,7 @@
 """Configuração do núcleo.
 
 Valores vêm de variáveis de ambiente com prefixo ``JARVIS_`` ou de um arquivo ``.env``.
-Segredos (chaves de API) NÃO ficam aqui: ficam no Keychain (ver ``secrets.py``).
+Segredos (chaves de API) NÃO ficam aqui: ficam no Keychain (ver ``secret_store.py``).
 """
 
 from __future__ import annotations
@@ -14,7 +14,7 @@ from typing import Literal
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-ProviderName = Literal["ollama", "gemini", "mock"]
+ProviderName = Literal["claude", "ollama", "gemini", "mock"]
 
 
 def default_data_dir() -> Path:
@@ -30,8 +30,13 @@ class Settings(BaseSettings):
     host: str = "127.0.0.1"
     port: int = 8765
 
-    # Provedor de IA. Só opções gratuitas: Ollama (local) e Gemini (plano gratuito).
-    provider: ProviderName = "ollama"
+    # Provedor de IA. Nenhum cobra por uso: Claude (login do plano de assinatura), Ollama (local)
+    # e Gemini (plano gratuito).
+    provider: ProviderName = "claude"
+    claude_model: str = "sonnet"  # apelido do Claude Code para o Sonnet mais novo
+    claude_effort: Literal["low", "medium", "high", "xhigh", "max"] = "low"  # rápido, para voz
+    claude_timeout_s: float = 30.0
+    claude_backup: bool = True  # Ollama responde quando o limite acaba ou falta internet
     ollama_url: str = "http://127.0.0.1:11434"
     ollama_model: str = "gemma3:4b"
     gemini_model: str = "gemini-3.6-flash"
