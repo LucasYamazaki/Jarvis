@@ -77,6 +77,10 @@ class Settings(BaseSettings):
         ]
     )
 
+    # Aparelho em que o Spotify toca quando o pedido não diz onde (nome, "mac" ou "echo").
+    # Vazio = o que já estiver em uso; se não houver, o Mac.
+    spotify_device: str = ""
+
     # Pasta com a interface web compilada (web/dist). Vazio = procurar no repositório.
     web_dist: Path | None = None
 

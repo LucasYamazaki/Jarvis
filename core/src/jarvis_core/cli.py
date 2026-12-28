@@ -18,6 +18,7 @@ from .db import Database
 from .models import Device
 from .providers import build_provider
 from .secret_store import KNOWN_SECRETS, delete_secret, get_secret, set_secret
+from .spotify_auth import SpotifySession
 
 
 def _db() -> Database:
@@ -127,6 +128,64 @@ def cmd_memory_import(args: argparse.Namespace) -> None:
     print("Revise em Memória → Sugestões: aceite o que estiver certo e apague o resto.")
 
 
+def cmd_spotify(args: argparse.Namespace) -> None:
+    from . import spotify_auth as auth
+    from .spotify_client import SpotifyClient
+    from .tools import ToolError
+
+    session = auth.load_session()
+    if args.action == "logout":
+        auth.clear_session()
+        print("Spotify desconectado deste Mac.")
+        return
+    if args.action == "login":
+        session = _spotify_login(session.client_id if session else "")
+    if session is None:
+        print("Spotify não conectado. Rode: uv run jarvis spotify login")
+        sys.exit(1)
+    print(f"Spotify conectado. O login vale até {session.expires_on.astimezone():%d/%m/%Y}.")
+    try:
+        devices = asyncio.run(SpotifyClient().devices())
+    except ToolError as e:
+        print(e.message)
+        sys.exit(1)
+    print(
+        "Aparelhos disponíveis agora:" if devices else "Nenhum aparelho com Spotify aberto agora."
+    )
+    for d in devices:
+        print(f"  {d.get('name')} ({d.get('type')})")
+
+
+def _spotify_login(saved_client_id: str) -> SpotifySession:
+    import secrets
+    import webbrowser
+
+    from . import spotify_auth as auth
+
+    hint = " (Enter mantém o atual)" if saved_client_id else ""
+    client_id = input(f"Client ID do app no Spotify{hint}: ").strip() or saved_client_id
+    if not client_id.isalnum():
+        print("Client ID inválido. Copie o código em developer.spotify.com/dashboard")
+        sys.exit(1)
+    verifier, state = auth.new_verifier(), secrets.token_urlsafe(24)
+    url = auth.authorize_url(client_id, verifier, state)
+    try:
+        with auth.make_callback_server() as server:
+            print("Abrindo o Spotify no navegador. Se não abrir, acesse:")
+            print(url)
+            webbrowser.open(url)
+            code = auth.wait_for_code(server, state)
+        session = auth.exchange_code(client_id, code, verifier)
+    except auth.SpotifyAuthError as e:
+        print(e)
+        sys.exit(1)
+    except OSError:
+        print(f"A porta {auth.CALLBACK_PORT} está ocupada. Feche o outro login e repita.")
+        sys.exit(1)
+    auth.save_session(session)
+    return session
+
+
 def cmd_doctor(_: argparse.Namespace) -> None:
     s = get_settings()
     print(f"Jarvis {__version__}")
@@ -161,6 +220,10 @@ def main(argv: list[str] | None = None) -> None:
     sp.add_argument("action", choices=["set", "delete", "status"])
     sp.add_argument("name")
     sp.set_defaults(fn=cmd_secret)
+
+    sp = sub.add_parser("spotify", help="conecta a conta do Spotify")
+    sp.add_argument("action", choices=["login", "status", "logout"])
+    sp.set_defaults(fn=cmd_spotify)
 
     sp = sub.add_parser("memory-import", help="importa jarvis_memory.json antigo como sugestões")
     sp.add_argument("path")

@@ -36,6 +36,7 @@ def test_endpointer_ignores_single_click():
 
 def test_commands():
     assert is_stop("Jarvis, pare") and not is_stop("para onde eu vou amanhã")
+    assert not is_stop("parar música")  # vai para o Spotify
     assert is_end("tchau") and not is_end("obrigado por lembrar da reunião de ontem")
     assert to_speakable("**oi** [x](http://a)") == "oi x"
 

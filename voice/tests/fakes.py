@@ -102,6 +102,7 @@ class FakeCore:
         self.asked: list[str] = []
         self.states: list[str] = []
         self.mute = False
+        self.music = False
 
     def ask(self, text: str) -> str:
         self.asked.append(text)
@@ -111,6 +112,9 @@ class FakeCore:
 
     def report(self, state: str, detail: str = "") -> None:
         self.states.append(state)
+
+    def follow_up(self) -> bool:
+        return not self.music
 
     def muted(self) -> bool:
         return self.mute

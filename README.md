@@ -129,6 +129,31 @@ O Jarvis pode agir, sempre passando pela política de permissões (painel **🛠
 - Apps permitidos: `JARVIS_ALLOWED_APPS='["Safari","Notes","Spotify"]'`.
 - Não existe ferramenta de terminal, exclusão de arquivos, envio de mensagens ou compras.
 
+## Spotify
+
+Exige conta Premium (regra do Spotify). O Jarvis comanda o app do Spotify; o som sai no Mac, no
+celular ou em outro aparelho que o Spotify enxergue.
+
+**Conectar (uma vez):**
+
+1. Em [developer.spotify.com/dashboard](https://developer.spotify.com/dashboard), crie um app.
+   Nome e descrição são livres. Em *Redirect URIs*, ponha `http://127.0.0.1:8766/callback`.
+   Em APIs, marque *Web API*.
+2. Copie o **Client ID**. O Client Secret não é usado: não copie nem cole em lugar nenhum.
+3. Em `core/`, rode `uv run jarvis spotify login`, cole o Client ID e autorize no navegador.
+
+**Pedidos:** "toca Djavan", "toca a música Oceano", "toca minha playlist treino", "toca minhas
+curtidas", "põe Sina na fila", "pausa a música", "próxima", "aumenta o som", "volume 30", "que
+música é essa?", "toca Djavan no echo", "passa a música para o Mac".
+
+- Sem dizer o aparelho, toca no que já estiver em uso. Se não houver nenhum, abre o app no Mac.
+  Para fixar um: `JARVIS_SPOTIFY_DEVICE=echo` em `core/.env`.
+- No mãos-livres, a música abaixa enquanto o Jarvis ouve e volta ao normal depois. Com música
+  tocando, diga "hey Jarvis" a cada pedido: ele não continua ouvindo sozinho.
+- **Echo:** pode só aparecer depois de tocar Spotify nele uma vez, e às vezes aparece com um código
+  no lugar do nome. Confira com `uv run jarvis spotify status`.
+- O Spotify faz o login vencer a cada 6 meses. Aí é só rodar `uv run jarvis spotify login` de novo.
+
 ## Comandos
 
 | Comando (em `core/`) | O que faz |
@@ -139,6 +164,7 @@ O Jarvis pode agir, sempre passando pela política de permissões (painel **🛠
 | `uv run jarvis claude-login` | Entra na sua conta do Claude |
 | `uv run jarvis secret set\|status\|delete gemini_api_key` | Gerencia a chave no Keychain |
 | `uv run jarvis memory-import <arquivo.json>` | Importa memória antiga como sugestões |
+| `uv run jarvis spotify login\|status\|logout` | Conecta, confere ou desconecta o Spotify |
 | `uv run jarvis doctor` | Diagnóstico dos provedores |
 
 ## Usar no iPhone

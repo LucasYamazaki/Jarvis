@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from .base import ToolSpec
 from .builtin import BUILTIN
+from .spotify import SPOTIFY
 
 
 class ToolRegistry:
@@ -16,4 +17,4 @@ class ToolRegistry:
 
 
 def default_registry() -> ToolRegistry:
-    return ToolRegistry(BUILTIN)
+    return ToolRegistry([*BUILTIN, *SPOTIFY])

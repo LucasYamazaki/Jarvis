@@ -61,6 +61,9 @@ def create_app(
     app.state.db = db
     app.state.orchestrator = Orchestrator(settings, provider, tool_ctx=tool_ctx)
     if tool_ctx is None:
+        from ..spotify_client import SpotifyClient
+
+        app.state.orchestrator.tool_ctx.spotify = SpotifyClient(settings.spotify_device)
         for d in app.state.orchestrator.tool_ctx.allowed_dirs:
             d.mkdir(parents=True, exist_ok=True)  # pasta do Jarvis pronta para notas
     app.include_router(router)
