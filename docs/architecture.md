@@ -23,7 +23,7 @@ Microfone / Texto → Cliente (web, voz, iPhone) → API autenticada → Orquest
 | Segredos | `secret_store.py` | Keychain via `keyring` |
 | Banco | `db.py`, `models.py`, `migrations/` | SQLite + Alembic, UTC, IDs estáveis |
 | Autenticação | `auth.py`, `api/deps.py` | Token por dispositivo (só o hash no banco) |
-| Provedores | `providers/` | `LLMProvider`: Ollama, Gemini, simulado |
+| Provedores | `providers/` | `LLMProvider`: Claude (com reserva), Ollama, Gemini, simulado |
 | Orquestrador | `orchestrator.py` | Histórico, limite mensal, auditoria |
 | Persona | `persona.py` | Prompt de sistema em pt-BR |
 | API | `api/routes.py` | REST em `/api` |

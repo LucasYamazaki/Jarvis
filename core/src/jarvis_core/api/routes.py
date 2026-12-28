@@ -8,7 +8,7 @@ from sqlalchemy import select
 from .. import __version__, audit
 from ..models import AuditEvent, Conversation, Message, Setting
 from ..orchestrator import BudgetExceeded, Orchestrator
-from ..providers import ProviderError, build_provider
+from ..providers import ProviderError, build_provider, close, warm
 from ..timeutil import utcnow
 from .deps import DeviceDep, SessionDep
 from .schemas import (
@@ -24,7 +24,7 @@ from .schemas import (
     VoiceStateOut,
 )
 
-PROVIDERS = ["ollama", "gemini", "mock"]
+PROVIDERS = ["claude", "ollama", "gemini", "mock"]
 
 router = APIRouter(prefix="/api")
 
@@ -63,7 +63,9 @@ async def set_provider(
     if body.provider not in PROVIDERS:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Provedor desconhecido")
     orch = _orch(request)
-    orch.provider = build_provider(orch.settings, body.provider)
+    old, orch.provider = orch.provider, build_provider(orch.settings, body.provider)
+    await close(old)
+    await warm(orch.provider)
     row = session.get(Setting, "provider") or Setting(key="provider")
     row.value, row.updated_at = body.provider, utcnow()
     session.add(row)

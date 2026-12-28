@@ -16,7 +16,7 @@ class MockProvider:
         last = next((m.content for m in reversed(messages) if m.role == "user"), "")
         text = (
             "[Resposta simulada] Recebi: “" + last[:200] + "”. "
-            "Nenhum modelo de IA está configurado; veja o README para ativar o Ollama ou o Gemini."
+            "Nenhum modelo de IA está configurado; veja o README para ativar o Claude ou o Ollama."
         )
         return ProviderResult(text=text, provider=self.name, model=self.model, simulated=True)
 

@@ -8,6 +8,9 @@
   (Tailscale, Fase 6); nunca abrir porta no roteador.
 - **Segredos no Keychain.** Chaves de API ficam no Keychain do macOS (`jarvis secret set`). Nunca em
   código, `.env` versionado ou frontend. A chave do Gemini vai no cabeçalho, nunca na URL.
+- **Login do Claude fora do Jarvis.** O `jarvis claude-login` abre o login oficial do Claude Code, que
+  guarda a credencial no Keychain. O Claude Code roda sem ferramentas, sem as configurações do
+  usuário e sem gravar a conversa em disco. `ANTHROPIC_API_KEY` é ignorada, para não gerar cobrança.
 - **Logs sem segredos.** Filtro remove tokens `Bearer`, `key=` e chaves `AIza...`. Logs rotativos
   (5 × 2 MB).
 - **Auditoria.** Cada chamada à IA e mudança de configuração gera um `AuditEvent` com horário,
@@ -31,6 +34,7 @@
 
 | Provedor | Para onde vai | Observação |
 | --- | --- | --- |
+| Claude (padrão) | Anthropic | Vai a pergunta, o histórico recente da conversa, as memórias relevantes e resultados de ferramentas. O uso para treino segue a opção de privacidade da sua conta em claude.ai |
 | Ollama | Lugar nenhum (local) | Opção mais privada |
 | Gemini (grátis) | Google | No plano gratuito, o Google pode usar o conteúdo para melhorar produtos |
 | Simulado | Lugar nenhum | Sem IA |

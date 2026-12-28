@@ -409,7 +409,7 @@ function Shell({ onLogout }: { onLogout: () => void }) {
 
         {status?.simulated && (
           <div className="banner">
-            Modo simulado: as respostas não vêm de uma IA. Escolha Ollama ou Gemini no seletor.
+            Modo simulado: as respostas não vêm de uma IA. Escolha Claude ou Ollama no seletor.
           </div>
         )}
 

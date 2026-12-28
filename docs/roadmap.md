@@ -16,6 +16,7 @@ O MVP obrigatório da especificação corresponde às fases 1 a 5.
 
 ## Restrição de custo
 
-Somente opções gratuitas (decisão de 10/12/2026). Voz: STT nativo da Apple (macOS 26) via `yap`
+Nada que cobre por uso. A IA usa o plano do Claude que o Lucas já paga
+([decisão 0004](decisions/0004-claude-assinatura.md)). Voz, só opções gratuitas: STT nativo da Apple (macOS 26) via `yap`
 ou Whisper local; TTS com vozes nativas do macOS; palavra-chave com livekit-wakeword
 (trocado do openWakeWord: licença Apache-2.0, menos dependências, melhor nota em benchmark).

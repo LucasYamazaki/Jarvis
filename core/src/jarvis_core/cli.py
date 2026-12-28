@@ -1,10 +1,12 @@
-"""Linha de comando: ``jarvis serve | pair | devices | revoke | secret | doctor``."""
+"""Linha de comando: ``jarvis serve | pair | devices | revoke | secret | claude-login | doctor``."""
 
 from __future__ import annotations
 
 import argparse
 import asyncio
 import getpass
+import os
+import subprocess
 import sys
 
 from sqlalchemy import select
@@ -81,6 +83,20 @@ def cmd_secret(args: argparse.Namespace) -> None:
         print("cadastrado" if get_secret(args.name) else "não cadastrado")
 
 
+def cmd_claude_login(_: argparse.Namespace) -> None:
+    """Abre o login oficial da Anthropic; a credencial fica com o Claude Code, não com o Jarvis."""
+    from .providers.claude import CLI_ENV, cli_path
+
+    cli = cli_path()
+    if cli is None:
+        print("Não encontrei o programa do Claude. Rode: uv sync")
+        sys.exit(1)
+    code = subprocess.run(
+        [cli, "auth", "login", "--claudeai"], env={**os.environ, **CLI_ENV}
+    ).returncode
+    sys.exit(code)
+
+
 def cmd_memory_import(args: argparse.Namespace) -> None:
     """Importa o JSON do protótipo antigo como SUGESTÕES para revisar no painel."""
     import json
@@ -115,7 +131,7 @@ def cmd_doctor(_: argparse.Namespace) -> None:
     s = get_settings()
     print(f"Jarvis {__version__}")
     print(f"Dados: {s.data_dir}")
-    for name in ("ollama", "gemini"):
+    for name in ("claude", "ollama", "gemini"):
         h = asyncio.run(build_provider(s, name).health())
         mark = "OK " if h.ok else "-- "
         print(f"{mark} {name:<7} {h.model:<22} {h.detail}")
@@ -149,6 +165,10 @@ def main(argv: list[str] | None = None) -> None:
     sp = sub.add_parser("memory-import", help="importa jarvis_memory.json antigo como sugestões")
     sp.add_argument("path")
     sp.set_defaults(fn=cmd_memory_import)
+
+    sub.add_parser("claude-login", help="entra na sua conta do Claude (plano Pro)").set_defaults(
+        fn=cmd_claude_login
+    )
 
     sub.add_parser("doctor", help="verifica provedores e configuração").set_defaults(fn=cmd_doctor)
 

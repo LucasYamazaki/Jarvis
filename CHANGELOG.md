@@ -1,5 +1,12 @@
 # Changelog
 
+## [Não lançado]
+
+### Adicionado
+- Claude como IA padrão, pelo plano de assinatura do usuário (`jarvis claude-login`), sem chave de
+  API. Processo pré-aberto para responder mais rápido.
+- Ollama como reserva quando o limite do plano acaba, falta internet ou o Claude demora.
+
 ## [0.5.0] - Fase 5: ferramentas seguras (em revisão)
 
 ### Adicionado
