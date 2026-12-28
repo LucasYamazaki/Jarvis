@@ -1,4 +1,4 @@
-"""Linha de comando: ``jarvis serve | pair | devices | revoke | secret | spotify | doctor``."""
+"""Linha de comando: ``jarvis serve | pair | devices | revoke | secret | doctor``."""
 
 from __future__ import annotations
 
@@ -205,13 +205,13 @@ def main(argv: list[str] | None = None) -> None:
     sp.add_argument("name")
     sp.set_defaults(fn=cmd_secret)
 
-    sp = sub.add_parser("memory-import", help="importa jarvis_memory.json antigo como sugestões")
-    sp.add_argument("path")
-    sp.set_defaults(fn=cmd_memory_import)
-
     sp = sub.add_parser("spotify", help="conecta a conta do Spotify")
     sp.add_argument("action", choices=["login", "status", "logout"])
     sp.set_defaults(fn=cmd_spotify)
+
+    sp = sub.add_parser("memory-import", help="importa jarvis_memory.json antigo como sugestões")
+    sp.add_argument("path")
+    sp.set_defaults(fn=cmd_memory_import)
 
     sub.add_parser("doctor", help="verifica provedores e configuração").set_defaults(fn=cmd_doctor)
 

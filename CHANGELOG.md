@@ -1,17 +1,5 @@
 # Changelog
 
-## [Não lançado] - Spotify (em revisão)
-
-### Adicionado
-- Ferramentas `spotify_tocar`, `spotify_controlar` e `spotify_tocando` (conta Premium).
-- `jarvis spotify login|status|logout`: login PKCE, sem Client Secret, guardado no Keychain.
-- Escolha do aparelho pelo nome, "mac" ou "echo"; abre o Spotify no Mac se nada estiver aberto.
-- A música abaixa enquanto o Jarvis ouve e volta ao normal no fim da conversa.
-
-### Mudado
-- Com música tocando, o Jarvis não reabre o microfone sozinho depois de responder.
-- "Parar música" deixou de ser tratado como ordem de silêncio e chega ao Spotify.
-
 ## [0.5.0] - Fase 5: ferramentas seguras (em revisão)
 
 ### Adicionado
