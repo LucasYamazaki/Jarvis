@@ -22,6 +22,7 @@ class FakeRecognition {
 }
 
 const spoken: string[] = [];
+let musicPlaying = false;
 let lastUtterance: { onend?: () => void } | null = null;
 
 beforeEach(() => {
@@ -29,6 +30,7 @@ beforeEach(() => {
   localStorage.setItem("jarvis.token", "jv_ok");
   localStorage.setItem("jarvis.voice", JSON.stringify({ conversationMode: true }));
   spoken.length = 0;
+  musicPlaying = false;
   (globalThis as any).webkitSpeechRecognition = FakeRecognition;
   (globalThis as any).SpeechSynthesisUtterance = class {
     text: string;
@@ -63,6 +65,7 @@ beforeEach(() => {
         assistant: { id: `a${n}`, role: "assistant", content: `**Resposta** ${n}`, simulated: true, model: "simulado", latency_ms: 1, created_at: "" },
       });
     }
+    if (url.endsWith("/voice/follow-up")) return ok({ allowed: !musicPlaying });
     return ok([]);
   });
 });
@@ -122,4 +125,18 @@ it("Esc para tudo", async () => {
   fireEvent.click(screen.getByLabelText("Falar"));
   fireEvent.keyDown(window, { key: "Escape" });
   expect(screen.getByTestId("state")).toHaveTextContent("Pronto");
+});
+
+it("com música tocando, não reabre o microfone sozinho", async () => {
+  musicPlaying = true;
+  render(<App />);
+  await screen.findByText(/Modo simulado:/);
+  fireEvent.click(screen.getByLabelText("Falar"));
+  const first = FakeRecognition.last!;
+  first.say("toca Djavan");
+  await waitFor(() => expect(spoken).toEqual(["Resposta 1"]));
+  await act(async () => lastUtterance!.onend!());
+  await act(() => new Promise((r) => setTimeout(r, 50)));
+  expect(screen.getByTestId("state")).toHaveTextContent("Pronto");
+  expect(FakeRecognition.last).toBe(first);
 });

@@ -82,3 +82,12 @@ def test_mute_closes_microphone():
     agent.run(max_iterations=3)
     assert mic.is_open is False and mic.opened == 0
     assert core.states[-1] == "mic_off"
+
+
+def test_music_playing_requires_wake_word_again():
+    # A letra da música depois da resposta não pode virar uma nova pergunta.
+    script = ["W"] + ["v"] * 5 + SIL + ["s"] * 3 + ["v"] * 10 + SIL
+    agent, mic, tts, core = build(script, ["toca Djavan", "letra da música"], ["Tocando Djavan."])
+    core.music = True
+    agent.run()
+    assert core.asked == ["toca Djavan"] and core.states[-1] == "waiting_wake"

@@ -123,6 +123,7 @@ export const api = {
   createConversation: () => call<Conversation>("/conversations", { method: "POST" }),
   deleteConversation: (id: string) => call<void>(`/conversations/${id}`, { method: "DELETE" }),
   voiceState: () => call<VoiceState>("/voice/state"),
+  voiceFollowUp: () => call<{ allowed: boolean }>("/voice/follow-up"),
   setMuted: (muted: boolean) =>
     call<{ muted: boolean }>("/voice/control", { method: "PUT", body: JSON.stringify({ muted }) }),
   memories: (params: { q?: string; status?: string } = {}) => {

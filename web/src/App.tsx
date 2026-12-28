@@ -236,7 +236,14 @@ function Shell({ onLogout }: { onLogout: () => void }) {
           onEnd: () => {
             if (turn !== turnId.current || stateRef.current !== "speaking") return;
             go("idle");
-            if (spoken && voice.conversationMode && sttSupported()) startListening();
+            if (!spoken || !voice.conversationMode || !sttSupported()) return;
+            // Com música tocando, reabrir o microfone transformaria a letra em pergunta.
+            api
+              .voiceFollowUp()
+              .catch(() => ({ allowed: true }))
+              .then((r) => {
+                if (r.allowed && turn === turnId.current && stateRef.current === "idle") startListening();
+              });
           },
         });
       } else {

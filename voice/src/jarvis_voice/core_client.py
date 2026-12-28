@@ -58,6 +58,13 @@ class CoreClient:
         with contextlib.suppress(CoreError):
             self._req("PUT", "/api/voice/state", json={"state": state, "detail": detail})
 
+    def follow_up(self) -> bool:
+        """Se vale continuar ouvindo sem a palavra-chave (não, quando há música tocando)."""
+        try:
+            return bool(self._req("GET", "/api/voice/follow-up").json().get("allowed", True))
+        except CoreError:
+            return True
+
     def muted(self) -> bool:
         try:
             return bool(self._req("GET", "/api/voice/control").json().get("muted", False))

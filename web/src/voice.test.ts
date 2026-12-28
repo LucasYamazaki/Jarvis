@@ -5,7 +5,7 @@ describe("comandos de voz", () => {
   it.each(["pare", "Jarvis, cancela", "espera!", "para", "Jarvis pare"])("'%s' para", (t) =>
     expect(isStopCommand(t)).toBe(true),
   );
-  it.each(["para onde vai o voo de amanhã?", "qual a previsão", ""])("'%s' não para", (t) =>
+  it.each(["para onde vai o voo de amanhã?", "qual a previsão", "parar música", ""])("'%s' não para", (t) =>
     expect(isStopCommand(t)).toBe(false),
   );
   it.each(["obrigado, Jarvis", "tchau", "valeu"])("'%s' encerra", (t) =>

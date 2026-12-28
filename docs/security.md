@@ -64,6 +64,16 @@ repositório privado. Limpar o histórico exige reescrita (force push) e só ser
 - **Auditoria:** cada proposta, confirmação, execução, negação e cancelamento é registrada em
   `tool_executions` e `audit_events`, sem conteúdo de arquivos.
 
+## Spotify
+
+- Login PKCE, sem Client Secret. Client ID e refresh token ficam só no Keychain; o acesso de 1 hora
+  fica só na memória. O código de login volta por um servidor local de uso único em `127.0.0.1`,
+  com `state` conferido, e nunca vai para o log.
+- Permissões pedidas: ver e controlar o player, ler playlists e ler músicas curtidas. O Jarvis não
+  pode alterar playlists, curtidas nem dados da conta.
+- As ferramentas são de risco baixo (rodam sem "sim"): o pior caso é tocar ou parar uma música.
+- Vai ao Spotify só o texto da busca e o comando do player, nunca a conversa.
+
 ## Próximas fases
 
 - Botão global de parada já existe na interface (Fase 2): fecha o microfone, cala a voz e ignora

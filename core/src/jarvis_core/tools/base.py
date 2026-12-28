@@ -7,10 +7,13 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import httpx
 from pydantic import BaseModel
+
+if TYPE_CHECKING:
+    from ..spotify_client import SpotifyClient
 
 
 class Risk(StrEnum):
@@ -36,6 +39,8 @@ class ToolContext:
     timezone: str = "America/Sao_Paulo"
     transport: httpx.AsyncBaseTransport | None = None
     run_command: Callable[[list[str]], Awaitable[int]] | None = None
+    spotify: SpotifyClient | None = None
+    spotify_poll_s: float = 1.0  # intervalo de espera até o app aberto aparecer
 
     def http(self, timeout: float = 15) -> httpx.AsyncClient:
         return httpx.AsyncClient(

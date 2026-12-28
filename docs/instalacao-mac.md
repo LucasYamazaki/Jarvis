@@ -75,6 +75,13 @@ Para iniciar com o Mac: `uv run jarvis-voice install-launchd` e siga as instruç
 "crie uma nota chamada teste com o texto olá" → "sim" → confira `~/Documents/Jarvis/teste.md`.
 O histórico aparece em 🛠 Ferramentas.
 
+## 9. Spotify
+
+Siga "Spotify → Conectar" no [README](../README.md#spotify) e reinicie o núcleo.
+
+**Validar:** com o Spotify aberto no Mac, "toca Djavan", "aumenta o som", "próxima", "que música é
+essa?" e "pausa a música". Depois, com música tocando, repita "hey Jarvis, pausa a música".
+
 ## Se algo falhar
 
 `uv run jarvis doctor` (núcleo), `uv run jarvis-voice doctor` (voz) e a tabela de problemas no

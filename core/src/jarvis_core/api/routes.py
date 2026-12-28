@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from datetime import timedelta
 
-from fastapi import APIRouter, HTTPException, Request, status
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Request, status
 from sqlalchemy import select
 
 from .. import __version__, audit
@@ -168,12 +168,25 @@ def get_voice_state(request: Request, device: DeviceDep) -> VoiceStateOut:
 
 
 @router.put("/voice/state", response_model=VoiceStateOut)
-def put_voice_state(body: VoiceStateIn, request: Request, device: DeviceDep) -> VoiceStateOut:
+async def put_voice_state(
+    body: VoiceStateIn, request: Request, tasks: BackgroundTasks, device: DeviceDep
+) -> VoiceStateOut:
     if body.state not in VOICE_STATES:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Estado de voz inválido")
     v = _voice(request)
     v.update(state=body.state, detail=body.detail, updated_at=utcnow())
+    spotify = _orch(request).tool_ctx.spotify
+    if spotify is not None:
+        # Depois da resposta: a escuta não espera o Spotify.
+        tasks.add_task(spotify.on_voice_state, body.state)
     return _voice_out(v)
+
+
+@router.get("/voice/follow-up")
+async def get_voice_follow_up(request: Request, device: DeviceDep) -> dict[str, bool]:
+    """Com música tocando, não vale reabrir o microfone sozinho: a letra viraria pergunta."""
+    spotify = _orch(request).tool_ctx.spotify
+    return {"allowed": spotify is None or not await spotify.still_playing()}
 
 
 @router.get("/voice/control", response_model=VoiceControl)

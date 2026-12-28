@@ -170,7 +170,7 @@ class VoiceAgent:
                 self.tts.stop()
                 self.on_wake()
                 return True  # usuário interrompeu e vai falar
-        return True
+        return self.core.follow_up()
 
     def say_blocking(self, text: str) -> None:
         self.set_state(State.SPEAKING)

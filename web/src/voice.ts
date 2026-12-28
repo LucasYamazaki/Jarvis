@@ -35,6 +35,7 @@ export function ttsSupported(): boolean {
 }
 
 const STOP_WORDS = ["pare", "para", "parar", "espera", "cancela", "cancelar", "silêncio", "chega"];
+const MUSIC_WORDS = ["música", "musica", "som", "spotify"];
 
 /** "Jarvis, cancela" / "pare" / "espera" → comando de parar. Frases longas não contam. */
 export function isStopCommand(text: string): boolean {
@@ -45,6 +46,8 @@ export function isStopCommand(text: string): boolean {
     .split(/\s+/)
     .filter(Boolean)
     .filter((w) => w !== "jarvis");
+  // "parar música" é pedido para o Spotify, não ordem de silêncio para o Jarvis.
+  if (words.some((w) => MUSIC_WORDS.includes(w))) return false;
   return words.length > 0 && words.length <= 2 && words.some((w) => STOP_WORDS.includes(w));
 }
 
